@@ -1,12 +1,16 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#191511"><link rel="icon" href="data:,"><title>Кофемашина Меридиам — интерактивная демонстрация</title><link rel="preload" href="assets/fonts/meridiam-light.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="style.css?v=hero-05"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
-<body><div id="scene" aria-label="Интерактивная кофемашина в кухне"></div><div class="veil"></div>
-<header><a class="brand" href="./" aria-label="Меридиам, начало">МЕРИДИАМ<span>ИНТЕРАКТИВНЫЕ РЕШЕНИЯ</span></a><div class="header-right"><span class="edition">PRODUCT STORIES / 001</span><button id="sound" aria-pressed="false">◌ <span>Включить звук</span></button></div></header>
-<main><section id="intro" class="editorial"><p class="eyebrow"><span></span> ЗНАКОМСТВО ЧЕРЕЗ ОПЫТ</p><h1>Сложное.<br>Становится<br><em>понятным.</em></h1><p class="lead">Сделаем работу вашего<br>оборудования понятной.</p><p class="description">Приготовьте эспрессо и загляните внутрь кофемашины. Каждый механизм расскажет свою часть истории.</p><button id="begin" class="primary">Начать знакомство <span>↗</span></button><p class="purpose">Для покупателей. Для клиентов.<br>Для тех, кто только входит в команду.</p></section>
-<section id="story" class="editorial" hidden><p class="eyebrow" id="chapter"></p><div class="step-count" id="count"></div><h2 id="title"></h2><p id="explanation" class="lead"></p><p id="hint" class="description"></p><button id="action" class="primary"></button><button id="skip" class="text-button">Пропустить подготовку ↗</button><div class="node-legend" id="legend" hidden><span><i class="cold"></i>Вода</span><span><i class="hot"></i>Нагрев</span><span><i class="coffee"></i>Кофе</span></div></section>
-<section id="ending" class="editorial" hidden><p class="eyebrow">ИЗНУТРИ — К ПОНИМАНИЮ</p><h2>Теперь вы знаете,<br><em>как это работает.</em></h2><p class="lead">У вашего оборудования тоже есть история, которую сложно объяснить?</p><p class="description">Покажем его устройство, работу и преимущества в интерактивном сайте.</p><button id="contact" class="primary" aria-disabled="true" title="Связь со студией будет подключена позже">Обсудить мой продукт <span>↗</span></button><div class="end-actions"><button id="explore">Исследовать машину</button><button id="americano">Американо</button><button id="steam">Пар</button><button id="trace">Проследить путь воды</button><button id="quiz">Попробовать задание</button><button id="replay">Повторить</button></div></section><section id="quiz-panel" class="editorial" hidden><p class="eyebrow">ПОПРОБУЙТЕ САМИ / ОДИН УЗЕЛ</p><h2>Что приводит<br><em>воду в движение?</em></h2><p class="lead">Какой узел подаёт воду из резервуара к нагревателю?</p><div class="quiz-options"><button data-answer="heater">Нагреватель</button><button data-answer="pump">Помпа</button><button data-answer="valve">Клапан</button></div><p id="quiz-feedback" class="description" role="status">Выберите узел — увидите результат прямо в машине.</p><button id="quiz-back" class="text-button">Вернуться к машине ↗</button></section></main>
-<button id="hotspot" class="hotspot" hidden><span>+</span><b></b></button><div id="node-note" class="node-note" hidden></div>
-<div id="explore-panel" hidden><span>Выберите узел</span><button data-node="tank">Резервуар</button><button data-node="pump">Помпа</button><button data-node="heater">Нагреватель</button><button data-node="valve">Клапан</button><button data-node="group">Группа</button><button id="exterior">Корпус</button><button id="exit-explore">Завершить ↗</button></div>
-<footer><div class="product-label"><span class="wordmark">МЕРИДИАМ</span><strong>КОФЕМАШИНА МЕРИДИАМ</strong><small>Интерактивная история продукта</small></div><div id="transport" hidden><div class="timeline" id="timeline"></div><div class="play-progress" aria-hidden="true"><i id="play-progress"></i></div><div class="transport-row"><button id="previous" aria-label="Предыдущий этап">←</button><button id="pause" aria-pressed="false">Пауза</button><button id="restart" aria-label="Повторить этап">↺</button><button id="next" aria-label="Следующий этап">→</button><button id="more-time">Ещё время</button><span id="time-label"></span></div></div><span class="footer-note" id="footer-note">ПРИКОСНИТЕСЬ К ТЕХНОЛОГИИ <a href="./assets/audio/credits.html" target="_blank" rel="noopener" style="color:inherit;margin-left:12px">Источники звуков</a></span></footer>
-<div id="loading"><span>МЕРИДИАМ</span><p>Готовим вашу историю…</p></div>
-<script type="module" src="src/app.js?v=puck-37"></script></body></html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#121514">
+<title>Кофемашина Меридиам — интерактивная презентация</title>
+<script>
+// Keep deep links and diagnostics when opening the GitHub Pages root.
+location.replace(new URL('./showcase/' + location.search + location.hash, location.href).href);
+</script>
+<noscript><meta http-equiv="refresh" content="0;url=./showcase/"></noscript>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#121514;color:#fff;font:18px system-ui}a{color:inherit}</style>
+</head>
+<body><a href="./showcase/">Открыть презентацию кофемашины Меридиам</a></body>
+</html>

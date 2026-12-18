@@ -36,7 +36,7 @@ test('business chapters are ordered and jump links land in their own chapter',()
 test('page keeps contact unconnected and manual exploration points at the existing project',()=>{
  const html=readFileSync(new URL('../showcase/index.html',import.meta.url),'utf8');
  assert.match(html,/aria-disabled="true"[^>]*>Обсудить мой продукт/);
- assert.match(html,/href="\.\.\/" data-manual/);
+ assert.match(html,/href="\.\.\/manual\.html" data-manual/);
  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(ids.length,new Set(ids).size);
  for(const m of html.matchAll(/href="#([^"]+)"/g))assert.ok(ids.includes(m[1]),m[1]);
  assert.ok(existsSync(new URL('../showcase/page.js',import.meta.url)));
