@@ -42,7 +42,12 @@ export const SEGMENTS=definitions.map(([index,key,duration,chapter,title,descrip
 });
 export const TOTAL=cursor;
 export const chapterStops=CHAPTERS.map((c,i)=>SEGMENTS.find(s=>s.chapter===i).start/TOTAL);
-const keyPose=(seg,p,mobile)=>seg.index===4?installCamera(p,mobile):seg.index===14?espressoCamera(p,mobile):frame(seg.key,mobile);
+const keyPose=(seg,p,mobile)=>{
+ const pose=seg.index===4?installCamera(p,mobile):seg.index===14?espressoCamera(p,mobile):frame(seg.key,mobile);
+ // Frame the finished product closely on phones; the same pose participates in camera transitions.
+ if(mobile&&seg.index===15)pose.position=pose.position.map((v,i)=>pose.target[i]+(v-pose.target[i])*.62);
+ return pose;
+};
 export function scrollFrame(progress,mobile=false){
  const normalized=clamp(progress),time=normalized*TOTAL;
  let n=SEGMENTS.findIndex(s=>time<s.end);if(n<0)n=SEGMENTS.length-1;

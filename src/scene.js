@@ -28,7 +28,7 @@ import {OutputPass} from '../vendor/postprocessing/OutputPass.js';
 export function createScene(container,assets={},options={}){
  RectAreaLightUniformsLib.init();
  const mobile=()=>innerWidth<701;
- let viewWidth=innerWidth,viewHeight=innerHeight;
+ let viewWidth=innerWidth,viewHeight=innerHeight,lastDetailLayout=false;
  const detailLayout=()=>!!options.presentation&&mobile()&&document.body.dataset.presentationDetail==='true';
  const highPixelRatio=()=>Math.min(devicePixelRatio,options.presentation?1.25:mobile()?1.25:1.35);
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(highPixelRatio());renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.VSMShadowMap;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;container.append(renderer.domElement);
@@ -341,7 +341,7 @@ export function createScene(container,assets={},options={}){
   const center=root.localToWorld(new THREE.Vector3(...frame.target));
   focusPoint.copy(center);camTarget.copy(center);camPos.copy(center).add(new THREE.Vector3(...frame.offset));
   camera.fov=frame.fov;camera.clearViewOffset();
-  camera.setViewOffset(viewWidth,viewHeight,mobile()?0:-viewWidth*.19,mobile()&&!detailLayout()?viewHeight*.21:0,viewWidth,viewHeight);
+  applyViewport();
   camera.updateProjectionMatrix();
  }
  scene.traverse(mesh=>{if(mesh.isMesh&&(mesh.material?.transmission>0||mesh.material?.transparent&&mesh.material.opacity<.5))mesh.castShadow=false;});
@@ -575,11 +575,17 @@ export function createScene(container,assets={},options={}){
  setCamera();camera.position.copy(camPos);look.copy(camTarget);camera.lookAt(look);cameraElapsed=cameraDuration;
  const restingJugLevels=[levelForVolume(FULL_VOLUME,0),levelForVolume(FULL_VOLUME*.3,0)];
  let lastSurfaceLevel=NaN,lastSurfaceTilt=NaN,lastGroundCompression=NaN;
+ function applyViewport(){
+  const detail=detailLayout();camera.zoom=detail?.76:1;
+  camera.setViewOffset(viewWidth,viewHeight,mobile()?(detail?-viewWidth*.08:0):-viewWidth*.19,mobile()?viewHeight*(detail?.15:.21):0,viewWidth,viewHeight);
+ }
  function syncViewport(){
   const w=options.presentation?container.clientWidth:innerWidth,h=options.presentation?container.clientHeight:innerHeight;
-  if(w<1||h<1||w===viewWidth&&h===viewHeight)return;
+  const detail=detailLayout();
+  if(w<1||h<1||w===viewWidth&&h===viewHeight&&detail===lastDetailLayout)return;
+  lastDetailLayout=detail;
   viewWidth=w;viewHeight=h;renderer.setSize(w,h);composer.setSize(w,h);camera.aspect=w/h;
-  camera.setViewOffset(w,h,mobile()?0:-w*.19,mobile()&&!detailLayout()?h*.21:0,w,h);camera.updateProjectionMatrix();
+  applyViewport();camera.updateProjectionMatrix();
   heroCached=false;idleCached=false;frozenKey=null;
  }
  function update(s,dt,render=true){syncViewport();const staticKey=renderStateKey(s,quality,viewWidth,viewHeight,currentCamera);if(render&&s.frozen&&frozenKey===staticKey)return;if(!s.frozen)frozenKey=null;const canIdle=!s.explore&&!free&&!pendingOrbit&&!s.acting&&(s.index<=6||s.index===16);if(render&&canIdle&&idleCached&&staticKey===idleKey)return;if(s.index===0&&!s.explore&&heroCached)return;const index=s.index,p=s.progress,t=s.time,mechanism=mechanismSample(index,p,t);jugWaterMaterial.depthTest=waterSurface.material.depthTest=meniscus.material.depthTest=true;waterSurface.material.opacity=options.presentation?1:.16;meniscus.material.opacity=options.presentation?1:.2;meniscus.material.transmission=options.presentation?0:.7;for(const material of contactMaterials){material.aoMapIntensity=material.userData.bakedLight?0:s.scrollDriven?.85:THREE.MathUtils.damp(material.aoMapIntensity,.85,5,dt);if(material.userData.bakedLight)material.userData.bakedLight.value=s.scrollDriven?.4:THREE.MathUtils.damp(material.userData.bakedLight.value,.4,5,dt);}const isTrace=index===19,isQuiz=index===20;const prep=index<=6;const inside=s.explore?s.inside:(index>=7&&index<=13||[17,18].includes(index)&&p<.45||isTrace||isQuiz);cutAmount=s.scrollDriven?s.scrubCut:THREE.MathUtils.damp(cutAmount,inside?1:0,4,dt);

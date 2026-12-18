@@ -1,3 +1,4 @@
+import {MOBILE_CHAPTERS,MOBILE_ACTIONS} from './mobile-copy.js';
 import {createScenePreparation,preparationStage} from './scene-preparation.js?v=startup-39';
 import {espressoCamera,SHOT_SECONDS} from '../src/espresso-shot.js?v=pilot-34a';
 import {createSceneGestures,chapterScenes} from './scene-gestures.js?v=puck-37';
@@ -9,6 +10,7 @@ import {scrollFrame,SEGMENTS,chapterStops,CHAPTERS,TOTAL,clamp} from './scroll-m
 
 const $=id=>document.getElementById(id),presentation=$('demo'),dialog=$('manual-dialog');
 const chapters=[...document.querySelectorAll('[data-chapter]')],anchors=[...document.querySelectorAll('[data-stop]')];
+const detailsDialog=$('mobile-details');
 const nav=[...document.querySelectorAll('.chapter-nav a')];
 const startLinks=[...document.querySelectorAll('.chapter-nav a,.chapter .primary[href="#prepare"]')];
 startLinks.forEach(link=>link.setAttribute('aria-disabled','true'));
@@ -18,7 +20,7 @@ let lastAudioProgress=0,wasAudioMoving=false,manualTrigger=null,resumeSound=fals
 const audio=new CoffeeAudio(),player=createSceneGestures();
 let previousTick=0,nativeNavigation=false,touchY=null,freshTouch=false;
 document.body.dataset.scrollMode='scenes-29a';
-document.body.dataset.release='mobile-copy-43';
+document.body.dataset.release='mobile-layout-44';
 const parameters=new URLSearchParams(location.search);
 const {performancePanel}=parameters.has('perf')||parameters.has('poster')?await import('./performance.js'):{performancePanel:()=>({mark(){},attach(){}})};
 const perf=performancePanel();let benchmarking=false,preparing=true;
@@ -38,7 +40,7 @@ document.addEventListener('visibilitychange',()=>{dirty=true;lastScrollTime=-Inf
 
 // Only the pinned demonstration normalizes gestures; the rest of the page is native.
 const storyTop=()=>presentation.getBoundingClientRect().top+scrollY;
-const inControlledArea=()=>!failed&&!dialog.open&&!contextLost&&scrollY>=storyTop()-1&&scrollY<=storyTop()+range+1;
+const inControlledArea=()=>!failed&&!dialog.open&&!detailsDialog.open&&!contextLost&&scrollY>=storyTop()-1&&scrollY<=storyTop()+range+1;
 const pin=()=>{const y=storyTop()+player.value*range;if(Math.abs(scrollY-y)>.5)scrollTo({top:y,behavior:'instant'});};
 function gesture(delta,options={},timestamp=performance.now()){
  if(!inControlledArea())return false;
@@ -54,7 +56,7 @@ addEventListener('wheel',event=>{
 },{passive:false});
 addEventListener('touchstart',event=>{touchY=event.touches.length===1?event.touches[0].clientY:null;freshTouch=true;},{passive:true});
 addEventListener('touchmove',event=>{
- if(touchY===null||event.touches.length!==1)return;
+ if(detailsDialog.open||dialog.open||touchY===null||event.touches.length!==1)return;
  const y=event.touches[0].clientY,delta=touchY-y;touchY=y;
  if(gesture(delta,{freshContact:freshTouch},event.timeStamp))event.preventDefault();if(Math.abs(delta)>=.5)freshTouch=false;
 },{passive:false});
@@ -100,6 +102,8 @@ function copy(frame){
  const current=frame.chapter;
  if(current!==lastChapter){
   lastChapter=current;
+  const summary=MOBILE_CHAPTERS[current];
+  if(summary){$('mobile-story-title').textContent=summary.title;$('mobile-story-summary').textContent=summary.text;}
   chapters.forEach((article,i)=>{const active=i===current;article.classList.toggle('active',active);article.inert=!active;article.setAttribute('aria-hidden',String(!active));});
   nav.forEach((a,i)=>{if(i===current)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');});
  }
@@ -111,6 +115,7 @@ function copy(frame){
   const note=$('process-note');note.classList.remove('caption-enter');void note.offsetWidth;note.classList.add('caption-enter');
   $('action-number').textContent='МЕРИДИАМ / '+String(frame.segment).padStart(2,'0');
   $('action-title').textContent=frame.title;$('action-description').textContent=frame.description;
+  $('action-description-short').textContent=MOBILE_ACTIONS[frame.segment]||frame.description;
  }
  $('process-note').hidden=frame.segment===0;
  $('story-progress').style.transform=`scaleX(${frame.scrollProgress??frame.normalized})`;
@@ -126,6 +131,22 @@ function copy(frame){
  document.body.dataset.sceneBoundary=String(frame.boundary);
  document.body.dataset.camera=frame.cameraKey;
 }
+$('mobile-more').onclick=()=>{
+ const chapter=chapters[lastChapter];
+ $('mobile-details-title').textContent=chapter.querySelector('h2').textContent;
+ const content=$('mobile-details-content');content.replaceChildren();
+ for(const selector of ['.chapter-lead','.chapter-description','.use-note p']){
+  const source=chapter.querySelector(selector);if(source){const p=document.createElement('p');p.textContent=source.textContent;content.append(p);}
+ }
+ const title=document.createElement('h3');title.textContent=$('action-title').textContent;
+ const explanation=document.createElement('p');explanation.textContent=$('action-description').textContent;content.append(title,explanation);
+ const link=document.createElement('a');link.href='#value';link.className='text-link';link.textContent='Что это даст бизнесу ↓';
+ link.onclick=event=>{event.preventDefault();detailsDialog.close();history.pushState(null,'','#value');navigate('#value');};content.append(link);
+ detailsDialog.showModal();document.body.classList.add('modal-open');dirty=true;
+};
+$('mobile-details-close').onclick=()=>detailsDialog.close();
+detailsDialog.addEventListener('close',()=>{document.body.classList.remove('modal-open');previousTick=performance.now();dirty=true;touchY=null;freshTouch=false;$('mobile-more').focus({preventScroll:true});});
+addEventListener('resize',()=>{if(innerWidth>700&&detailsDialog.open)detailsDialog.close();});
 function render(){
  requestAnimationFrame(render);
  const now=performance.now(),dt=previousTick?(now-previousTick)/1000:0;previousTick=now;
@@ -138,12 +159,12 @@ function render(){
  }
  if(!dirty&&!player.moving&&!audio.enabled)return;
  const rect=presentation.getBoundingClientRect();
- if(!dialog.open&&!contextLost){
+ if(!dialog.open&&!detailsDialog.open&&!contextLost){
   if(world&&!preparing&&player.tick(dt)){dirty=true;}
  }
  const inStory=rect.bottom>0&&rect.top<innerHeight;
  let current=player.frame(innerWidth<701);
- if(dirty&&!dialog.open&&!contextLost){
+ if(dirty&&!dialog.open&&!detailsDialog.open&&!contextLost){
   const before=shown;shown=player.value;forward=shown>before;current=player.frame(innerWidth<701);copy(current);
   document.body.dataset.scrollTarget=player.value.toFixed(5);
   if(world&&inStory&&!preparing){
@@ -154,7 +175,7 @@ function render(){
   dirty=false;
  }
  // Sound follows the selected scene action even after the fingers leave the trackpad.
- const moving=current.phase==='action'&&player.moving&&world&&inStory&&!dialog.open&&!contextLost;
+ const moving=current.phase==='action'&&player.moving&&world&&inStory&&!dialog.open&&!detailsDialog.open&&!contextLost;
  if(audio.enabled){
   if(!wasAudioMoving||Math.abs(shown-lastAudioProgress)>.035)audio.previous=null;
   audio.update({...current.state,frozen:!moving,explore:dialog.open});
@@ -202,7 +223,7 @@ try{
  let preparationDone,preparationError;
  const allPrepared=new Promise((resolve,reject)=>{preparationDone=resolve;preparationError=reject;});
  preparation=createScenePreparation({
-  canWork:()=>!document.hidden&&!dialog.open&&!contextLost&&!benchmarking&&(!player.moving||!preparation.has(player.index)),
+  canWork:()=>!document.hidden&&!dialog.open&&!detailsDialog.open&&!contextLost&&!benchmarking&&(!player.moving||!preparation.has(player.index)),
   schedule:run=>setTimeout(()=>{if('requestIdleCallback' in window)requestIdleCallback(run,{timeout:250});else run();},80),
   async prepare(index){
    const restore=lastPresented;
