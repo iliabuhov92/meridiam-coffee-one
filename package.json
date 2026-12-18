@@ -1,1 +1,15 @@
-{"name":"meridiam-coffee-one","private":true,"version":"0.1.0","type":"module","scripts":{"test":"node --test tests/*.test.js","start":"python3 scripts/serve.py"}}
+{
+  "name": "meridiam-coffee-one",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "python3 scripts/serve.py",
+    "build": "node scripts/build/web.mjs",
+    "build:assets": "node scripts/build/pack-hdr.mjs && node scripts/build/pour-path.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

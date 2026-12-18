@@ -6,7 +6,7 @@ const setup=()=>{const parent=new Group(),material=new MeshStandardMaterial();co
 test('static batches preserve positions, normals, UV sets and material identity',()=>{
  const {parent,meshes}=setup();const expected=meshes.flatMap(m=>{m.updateMatrix();return [...m.geometry.toNonIndexed().applyMatrix4(m.matrix).attributes.position.array];});
  const result=batchStaticSiblings(parent);assert.deepEqual(result,{batches:1,removedDraws:3});const batch=parent.children.at(-1);
- assert.deepEqual([...batch.geometry.attributes.position.array],expected);assert.equal(batch.geometry.attributes.uv1.count,batch.geometry.attributes.position.count);assert.equal(batch.material,meshes[0].material);assert.ok(meshes.every(m=>!m.visible));
+ assert.deepEqual([...batch.geometry.toNonIndexed().attributes.position.array],expected);assert.equal(batch.geometry.attributes.uv1.count,batch.geometry.attributes.position.count);assert.equal(batch.material,meshes[0].material);assert.ok(batch.geometry.attributes.position.count<expected.length/3);assert.ok(meshes.every(m=>!m.visible));
 });
 test('excluded animated object retains its identity and can move independently',()=>{
  const {parent,meshes}=setup(),moving=meshes[0],geometry=moving.geometry;batchStaticSiblings(parent,new Set([moving]));moving.position.y=4;

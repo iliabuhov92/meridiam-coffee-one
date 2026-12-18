@@ -1,11 +1,11 @@
 import {BufferGeometry,BufferAttribute} from 'three';
 import {RGBELoader} from '../vendor/RGBELoader.js';
 
-export async function loadBakedLighting(){
+export async function loadBakedLighting({kitchen:providedKitchen}={}){
  const [metadata,data,kitchen]=await Promise.all([
   fetch(new URL('../assets/lighting/counter-final.json',import.meta.url)).then(r=>{if(!r.ok)throw Error('Contact metadata');return r.json();}),
   fetch(new URL('../assets/lighting/counter-final.bin.gz',import.meta.url)).then(r=>{if(!r.ok)throw Error('Contact geometry');return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();}),
-  new RGBELoader().loadAsync(new URL('../assets/lighting/counter-final.hdr',import.meta.url).href).catch(()=>null)
+  providedKitchen!==undefined?Promise.resolve(providedKitchen):new RGBELoader().loadAsync(new URL('../assets/lighting/counter-final.hdr',import.meta.url).href).catch(()=>null)
  ]);
  for(const entry of Object.values(metadata))for(const [offset,length] of Object.values(entry)){
   if(offset<0||length<0||offset%4||offset+length*4>data.byteLength)throw Error('Contact geometry version mismatch');

@@ -1,0 +1,34 @@
+[
+  {
+    "source": "environment/studio_small_09_1k.hdr",
+    "width": 1024,
+    "height": 512,
+    "originalGzipBytes": 1187556,
+    "packedBytes": 994155,
+    "identicalHalfFloats": true
+  },
+  {
+    "source": "lighting/machine-details-16.hdr",
+    "width": 1024,
+    "height": 512,
+    "originalGzipBytes": 1337610,
+    "packedBytes": 1008067,
+    "identicalHalfFloats": true
+  },
+  {
+    "source": "lighting/carafe-details-16.hdr",
+    "width": 1024,
+    "height": 512,
+    "originalGzipBytes": 1309775,
+    "packedBytes": 986148,
+    "identicalHalfFloats": true
+  },
+  {
+    "source": "lighting/counter-final.hdr",
+    "width": 1024,
+    "height": 1024,
+    "originalGzipBytes": 1776758,
+    "packedBytes": 1587794,
+    "identicalHalfFloats": true
+  }
+]

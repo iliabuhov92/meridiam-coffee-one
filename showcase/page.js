@@ -1,10 +1,7 @@
 import {createScenePreparation,preparationStage} from './scene-preparation.js?v=startup-39';
-import {attachSequenceReview} from './sequence-review.js?v=puck-37';
-import {attachShotReview} from './shot-review.js?v=pilot-34a';
 import {espressoCamera,SHOT_SECONDS} from '../src/espresso-shot.js?v=pilot-34a';
 import {createSceneGestures,chapterScenes} from './scene-gestures.js?v=puck-37';
 import {scrollDistance} from './scroll-pacing.js?v=wheel-27a';
-import {performancePanel} from './performance.js?v=startup-39';
 import {createScene} from '../src/scene.js?v=puck-37';
 import {CoffeeAudio} from '../src/audio.js?v=puck-37';
 import {loadAssets} from './load-assets.js?v=perf-24d';
@@ -21,7 +18,9 @@ let lastAudioProgress=0,wasAudioMoving=false,manualTrigger=null,resumeSound=fals
 const audio=new CoffeeAudio(),player=createSceneGestures();
 let previousTick=0,nativeNavigation=false,touchY=null,freshTouch=false;
 document.body.dataset.scrollMode='scenes-29a';
-document.body.dataset.release='startup-39';
+document.body.dataset.release='lossless-41';
+const parameters=new URLSearchParams(location.search);
+const {performancePanel}=parameters.has('perf')||parameters.has('poster')?await import('./performance.js'):{performancePanel:()=>({mark(){},attach(){}})};
 const perf=performancePanel();let benchmarking=false,preparing=true;
 let preparation=null,lastPresented=null;
 document.documentElement.classList.add('scroll-ready');
@@ -218,10 +217,17 @@ try{
  preparation.mark(initialStage);preparation.request(player.index);preparation.start();
  // Diagnostic scene scrubbing gets the same preparation safety as normal playback.
  await allPrepared;
+ // Keep network/cache work off the first-frame path. Updates never reload an ongoing action.
+ if('serviceWorker' in navigator){
+  navigator.serviceWorker.register(new URL('../sw.js',import.meta.url),{updateViaCache:'none'})
+   .then(()=>navigator.serviceWorker.ready).then(()=>{document.body.dataset.offlineCache='ready';})
+   .catch(error=>console.warn('Offline cache unavailable; normal loading remains active',error));
+ }
+
  const drawEpisode=(u,withAudio=false)=>{const index=u<.5?13:14,segment=SEGMENTS[index],p=u<.5?u*2:(u-.5)*2;const frame=scrollFrame((segment.start+segment.lead+Math.min(.999999,p)*segment.duration)/TOTAL,innerWidth<701);frame.state.scrubCut=0;frame.state.scrubCamera=espressoCamera(u,innerWidth<701);frame.state.progress=p;frame.state.time=u*SHOT_SECONDS;world.setCamera('cup');world.update(frame.state,0);copy({...frame,cameraKey:'cup',phase:u<1?'action':'settled',boundary:u>=1});if(withAudio)audio.update({...frame.state,frozen:u>=1});return index;};
  perf.attach({pause(){benchmarking=true;},resume(){benchmarking=false;dirty=true;lastCamera='';},draw(p){const frame=scrollFrame(p,innerWidth<701);world.setCamera(frame.cameraKey);world.update(frame.state,0);return frame.state.index;},resetStats(){world.resetDiagnostics();},setLens(value){world.setLens(value);},drawEpisode,canvas:()=>world.renderer.domElement,stats:()=>world.stats(),review(p){copy({...scrollFrame(p,innerWidth<701),phase:'settled',boundary:true});}});
- attachShotReview({pause(){benchmarking=true;},quiet(){audio.update({index:0,progress:0,frozen:true,explore:true});},draw:drawEpisode,hero(){benchmarking=false;player.navigate(0);shown=0;pin();lastCamera='';dirty=true;}});
- attachSequenceReview({pause(){benchmarking=true;},quiet(){audio.update({index:0,progress:0,frozen:true,explore:true});},stats:()=>world.stats(),resetStats:()=>world.resetDiagnostics(),draw(frame,sound){if(lastCamera!==frame.cameraKey){world.setCamera(frame.cameraKey);lastCamera=frame.cameraKey;}world.update(frame.state,0);world.renderer.domElement.style.opacity=String(frame.visualOpacity??1);copy(frame);audio.update({...frame.state,frozen:!sound});},hero(){benchmarking=false;player.navigate(0);shown=0;pin();lastCamera='';dirty=true;}});
+ if(parameters.get('review')==='espresso'){const {attachShotReview}=await import('./shot-review.js');attachShotReview({pause(){benchmarking=true;},quiet(){audio.update({index:0,progress:0,frozen:true,explore:true});},draw:drawEpisode,hero(){benchmarking=false;player.navigate(0);shown=0;pin();lastCamera='';dirty=true;}});}
+ if(parameters.get('review')==='sequence'){const {attachSequenceReview}=await import('./sequence-review.js');attachSequenceReview({pause(){benchmarking=true;},quiet(){audio.update({index:0,progress:0,frozen:true,explore:true});},stats:()=>world.stats(),resetStats:()=>world.resetDiagnostics(),draw(frame,sound){if(lastCamera!==frame.cameraKey){world.setCamera(frame.cameraKey);lastCamera=frame.cameraKey;}world.update(frame.state,0);world.renderer.domElement.style.opacity=String(frame.visualOpacity??1);copy(frame);audio.update({...frame.state,frozen:!sound});},hero(){benchmarking=false;player.navigate(0);shown=0;pin();lastCamera='';dirty=true;}});}
  document.body.dataset.sceneReady='true';$('sound').disabled=false;
  world.renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;setStatus('Изображение приостановлено. Описание страницы остаётся доступным.',true);});
  world.renderer.domElement.addEventListener('webglcontextrestored',()=>{location.reload();});

@@ -1,0 +1,20 @@
+[
+  {
+    "font": "meridiam-light",
+    "sourceBytes": 12260,
+    "woff2Bytes": 3780,
+    "glyphAndMetricsTablesIdentical": true
+  },
+  {
+    "font": "onest-400",
+    "sourceBytes": 90296,
+    "woff2Bytes": 38292,
+    "glyphAndMetricsTablesIdentical": true
+  },
+  {
+    "font": "onest-600",
+    "sourceBytes": 90568,
+    "woff2Bytes": 40216,
+    "glyphAndMetricsTablesIdentical": true
+  }
+]

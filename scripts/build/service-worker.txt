@@ -1,0 +1,44 @@
+// Generated manifest above. Cache is installed atomically after the presentation is ready.
+const ROOT=new URL('./',self.location.href);
+const CACHE='coffee-one:'+ROOT.pathname+':'+VERSION;
+const PREFIX='coffee-one:'+ROOT.pathname+':';
+const allowed=new Map(PRECACHE.map(path=>{const url=new URL(path,ROOT);return [url.pathname,url.href];}));
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(CACHE);
+ try{for(const path of PRECACHE){
+  const url=new URL(path,ROOT).href;
+  const valid=async response=>response.ok&&Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await response.clone().arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('')===INTEGRITY[path];
+  // Reuse bytes already loaded for this visit; re-fetch only a stale or missing version.
+  let response=await fetch(url,{cache:'force-cache'});
+  if(!await valid(response)){response=await fetch(url,{cache:'reload'});if(!await valid(response))throw Error('Incomplete cache: '+url);}
+  await cache.put(url,response);
+ }await self.skipWaiting();}
+ catch(error){await caches.delete(CACHE);throw error;}
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ const older=(await caches.keys()).filter(name=>name.startsWith(PREFIX)&&name!==CACHE);
+ for(const name of older.slice(0,-1))await caches.delete(name);
+ await self.clients.claim();
+})()));
+async function answer(request,key){
+ const cache=await caches.open(CACHE);
+ if(request.mode==='navigate'){
+  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),3000);
+  try{const fresh=await fetch(request,{signal:controller.signal});if(fresh.ok)return fresh;}
+  catch{}finally{clearTimeout(timer);}
+  const saved=await cache.match(key);if(saved)return saved;
+  return fetch(request);
+ }
+ const saved=await cache.match(key);if(saved)return saved;
+ const fresh=await fetch(request);if(fresh.ok)await cache.put(key,fresh.clone());return fresh;
+}
+self.addEventListener('fetch',event=>{
+ const request=event.request,url=new URL(request.url);
+ if(request.method!=='GET'||url.origin!==ROOT.origin)return;
+ const key=allowed.get(url.pathname);
+ if(key)event.respondWith(answer(request,key));
+ else if(url.pathname.startsWith(ROOT.pathname+'showcase/')&&/\/(app|chunk|style)-[\w-]+\.(js|css)$/.test(url.pathname)){
+  // A tab from the previous release may still request its immutable lazy chunk.
+  event.respondWith((async()=>{for(const name of await caches.keys())if(name.startsWith(PREFIX)){const saved=await(await caches.open(name)).match(request);if(saved)return saved;}return fetch(request);})());
+ }
+});

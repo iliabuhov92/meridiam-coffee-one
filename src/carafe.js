@@ -1,7 +1,8 @@
 import * as THREE from '../vendor/three.module.js';
-export async function loadCarafe(){
- const r=await fetch(new URL('../assets/models/carafe.bin?v=details-04',import.meta.url));if(!r.ok)throw Error('Carafe mesh unavailable');
- const b=await r.arrayBuffer(),h=new Uint32Array(b,0,2),v=h[0],i=h[1];
+import path from './pour-path-data.js';
+export async function loadCarafe(buffer){
+ const r=buffer?null:await fetch(new URL('../assets/models/carafe.bin?v=details-04',import.meta.url));if(r&&!r.ok)throw Error('Carafe mesh unavailable');
+ const b=buffer??await r.arrayBuffer(),h=new Uint32Array(b,0,2),v=h[0],i=h[1];
  if(b.byteLength!==8+v*24+i*4)throw Error('Invalid carafe mesh');
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b,8,v*3),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(b,8+v*12,v*3),3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(b,8+v*24,i),1));g.computeBoundingSphere();return g;
 }
@@ -36,12 +37,6 @@ export function updateSurface(geometry,level,tilt){const p=geometry.attributes.p
 
 // Precompute the fixed presentation path once; avoid nested volume solves every frame.
 const clamp01=x=>Math.max(0,Math.min(1,x));
-const ease=x=>x*x*(3-2*x);
-const path=Array.from({length:257},(_,i)=>{
- const p=i/256,f=1-.7*clamp01((p-.3)/.35);
- const mix=p<.3?ease(clamp01((p-.16)/.14)):p<.65?1:1-ease(clamp01((p-.65)/.18));
- return pouringPose(f,mix);
-});
 export function preparationPose(progress){const x=clamp01(progress)*256,i=Math.min(255,Math.floor(x)),t=x-i;return{angle:path[i].angle*(1-t)+path[i+1].angle*t,level:path[i].level*(1-t)+path[i+1].level*t};}
 
 // A narrow curved lip follows the real water/wall intersection, including tilt.

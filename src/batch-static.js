@@ -17,13 +17,17 @@ export function batchStaticSiblings(scene,excluded=new Set()){
   }
   for(const meshes of groups.values()){
    if(meshes.length<3)continue;
-   const geometries=meshes.map(m=>{m.updateMatrix();const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();return g.applyMatrix4(m.matrix);});
+   const geometries=meshes.map(m=>{m.updateMatrix();const g=m.geometry.clone();return g.applyMatrix4(m.matrix);});
    const geometry=new BufferGeometry();
    for(const key of Object.keys(geometries[0].attributes)){
     const first=geometries[0].attributes[key];const values=new first.array.constructor(geometries.reduce((sum,g)=>sum+g.attributes[key].array.length,0));let offset=0;
     for(const g of geometries){values.set(g.attributes[key].array,offset);offset+=g.attributes[key].array.length;}
     geometry.setAttribute(key,new BufferAttribute(values,first.itemSize,first.normalized));
    }
+   // Keep shared vertices indexed. Triangle order and all attribute values stay identical.
+   const indices=[];let vertexOffset=0;
+   for(const g of geometries){const n=g.index?g.index.count:g.attributes.position.count;for(let i=0;i<n;i++)indices.push(vertexOffset+(g.index?g.index.getX(i):i));vertexOffset+=g.attributes.position.count;}
+   geometry.setIndex(indices);
    geometry.computeBoundingSphere();geometry.computeBoundingBox();geometries.forEach(g=>g.dispose());
    const original=meshes[0],batch=new Mesh(geometry,original.material);batch.name='static_batch';batch.updateMatrix();batch.matrixAutoUpdate=false;batch.castShadow=original.castShadow;batch.receiveShadow=original.receiveShadow;batch.renderOrder=original.renderOrder;batch.layers.mask=original.layers.mask;
    parent.add(batch);meshes.forEach(m=>{m.visible=false;m.matrixAutoUpdate=false;});batches++;removedDraws+=meshes.length-1;
