@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+node_modules/
+.env
+.env.*
+!.env.example
+review/
+dist/
+references/
+type-lab/
+*.blend
+*.blend1
+*.log

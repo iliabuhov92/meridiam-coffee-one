@@ -1,0 +1,232 @@
+import {createScenePreparation,preparationStage} from './scene-preparation.js?v=startup-39';
+import {attachSequenceReview} from './sequence-review.js?v=puck-37';
+import {attachShotReview} from './shot-review.js?v=pilot-34a';
+import {espressoCamera,SHOT_SECONDS} from '../src/espresso-shot.js?v=pilot-34a';
+import {createSceneGestures,chapterScenes} from './scene-gestures.js?v=puck-37';
+import {scrollDistance} from './scroll-pacing.js?v=wheel-27a';
+import {performancePanel} from './performance.js?v=startup-39';
+import {createScene} from '../src/scene.js?v=puck-37';
+import {CoffeeAudio} from '../src/audio.js?v=puck-37';
+import {loadAssets} from './load-assets.js?v=perf-24d';
+import {scrollFrame,SEGMENTS,chapterStops,CHAPTERS,TOTAL,clamp} from './scroll-model.js?v=puck-37';
+
+const $=id=>document.getElementById(id),presentation=$('demo'),dialog=$('manual-dialog');
+const chapters=[...document.querySelectorAll('[data-chapter]')],anchors=[...document.querySelectorAll('[data-stop]')];
+const nav=[...document.querySelectorAll('.chapter-nav a')];
+const startLinks=[...document.querySelectorAll('.chapter-nav a,.chapter .primary[href="#prepare"]')];
+startLinks.forEach(link=>link.setAttribute('aria-disabled','true'));
+let world=null,range=1,dirty=true,lastCamera='',lastSegment=-1,lastChapter=-1,failed=false;
+let shown=0,lastScrollTime=-Infinity,forward=false,lastY=scrollY,contextLost=false;
+let lastAudioProgress=0,wasAudioMoving=false,manualTrigger=null,resumeSound=false;
+const audio=new CoffeeAudio(),player=createSceneGestures();
+let previousTick=0,nativeNavigation=false,touchY=null,freshTouch=false;
+document.body.dataset.scrollMode='scenes-29a';
+document.body.dataset.release='startup-39';
+const perf=performancePanel();let benchmarking=false,preparing=true;
+let preparation=null,lastPresented=null;
+document.documentElement.classList.add('scroll-ready');
+function layout(){
+ const height=innerHeight;range=scrollDistance(height);
+ presentation.style.setProperty('--story-height',(range+height)+'px');
+ anchors.forEach((a,i)=>a.style.top=(chapterScenes[i]/(SEGMENTS.length-1)*range)+'px');
+ dirty=true;
+}
+layout();
+addEventListener('resize',()=>{const active=inControlledArea();layout();if(active)pin();},{passive:true});
+addEventListener('scroll',()=>{forward=scrollY>=lastY;lastY=scrollY;lastScrollTime=performance.now();dirty=true;},{passive:true});
+addEventListener('pageshow',()=>{dirty=true;},{passive:true});
+document.addEventListener('visibilitychange',()=>{dirty=true;lastScrollTime=-Infinity;if(document.hidden){audio.update({index:0,progress:0,frozen:true,explore:true});}});
+
+// Only the pinned demonstration normalizes gestures; the rest of the page is native.
+const storyTop=()=>presentation.getBoundingClientRect().top+scrollY;
+const inControlledArea=()=>!failed&&!dialog.open&&!contextLost&&scrollY>=storyTop()-1&&scrollY<=storyTop()+range+1;
+const pin=()=>{const y=storyTop()+player.value*range;if(Math.abs(scrollY-y)>.5)scrollTo({top:y,behavior:'instant'});};
+function gesture(delta,options={},timestamp=performance.now()){
+ if(!inControlledArea())return false;
+ if(!world||preparing)return true;
+ const consumed=player.input(delta,timestamp,options);
+ preparation?.request(player.index);
+ nativeNavigation=!consumed;if(consumed)pin();dirty=true;return consumed;
+}
+addEventListener('wheel',event=>{
+ if(event.ctrlKey||event.metaKey||!event.cancelable||event.target.closest('input,textarea,select,[contenteditable],dialog')||Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
+ const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?innerHeight:1);
+ if(gesture(delta,{},event.timeStamp))event.preventDefault();
+},{passive:false});
+addEventListener('touchstart',event=>{touchY=event.touches.length===1?event.touches[0].clientY:null;freshTouch=true;},{passive:true});
+addEventListener('touchmove',event=>{
+ if(touchY===null||event.touches.length!==1)return;
+ const y=event.touches[0].clientY,delta=touchY-y;touchY=y;
+ if(gesture(delta,{freshContact:freshTouch},event.timeStamp))event.preventDefault();if(Math.abs(delta)>=.5)freshTouch=false;
+},{passive:false});
+for(const name of ['touchend','touchcancel'])addEventListener(name,()=>{touchY=null;},{passive:true});
+addEventListener('keydown',event=>{
+ if(event.target.closest('input,textarea,select,[contenteditable]')||event.altKey||event.metaKey||event.ctrlKey)return;
+ if(event.key===' '&&event.target.closest('button,a'))return;
+ const delta={ArrowDown:60,ArrowUp:-60,PageDown:720,PageUp:-720,' ':event.shiftKey?-720:720,Home:-720,End:720}[event.key];
+ if(delta&&gesture(delta))event.preventDefault();
+});
+addEventListener('scroll',()=>{
+ if(nativeNavigation||!inControlledArea()||preparing)return;
+ const delta=scrollY-(storyTop()+player.value*range);
+ // Small browser anchoring corrections and the inertia of a touch are not gestures.
+ if(Math.abs(delta)>Math.max(80,range/(SEGMENTS.length-1)*.45)&&!player.moving){
+  const next=Math.round(clamp((scrollY-storyTop())/range)*(SEGMENTS.length-1));
+  if(next!==player.index){player.navigate(next);dirty=true;}
+ }
+ pin();
+},{passive:true});
+function navigate(hash){
+ const chapter=CHAPTERS.findIndex(c=>'#'+c.id===hash);
+ nativeNavigation=chapter<0&&hash!=='#demo'&&hash!=='';
+ if(!nativeNavigation){player.navigate(chapter>=0?chapterScenes[chapter]:0);preparation?.request(player.index);shown=player.value;pin();}
+ else {player.stop();document.querySelector(hash)?.scrollIntoView({behavior:'instant'});}
+ dirty=true;
+}
+for(const link of document.querySelectorAll('a[href^="#"]'))link.addEventListener('click',event=>{
+ if(event.ctrlKey||event.metaKey||event.shiftKey)return;
+ event.preventDefault();const hash=link.getAttribute('href');
+ if(preparing&&(hash==='#prepare'||CHAPTERS.some(c=>'#'+c.id===hash)))return;
+ history.pushState(null,'',hash);navigate(hash);
+});
+addEventListener('popstate',()=>navigate(location.hash));
+addEventListener('hashchange',()=>navigate(location.hash));
+if(location.hash)navigate(location.hash);
+const setStatus=(message,error=false)=>{
+ const status=$('scene-status');status.hidden=false;status.classList.toggle('error',error);status.replaceChildren(document.createTextNode(message));
+ if(error){const retry=document.createElement('button');retry.textContent='Повторить загрузку';retry.onclick=()=>location.reload();status.append(retry);}
+};
+function copy(frame){
+ const current=frame.chapter;
+ if(current!==lastChapter){
+  lastChapter=current;
+  chapters.forEach((article,i)=>{const active=i===current;article.classList.toggle('active',active);article.inert=!active;article.setAttribute('aria-hidden',String(!active));});
+  nav.forEach((a,i)=>{if(i===current)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');});
+ }
+ const start=chapterStops[current],end=chapterStops[current+1]??1,u=(frame.normalized-start)/(end-start);
+ const opacity=Math.min(current===0?1:clamp(u/.06),current===CHAPTERS.length-1?1:clamp((1-u)/.06));
+ chapters[current].style.opacity=String(frame.phase==='camera'?opacity:1);
+ if(frame.segment!==lastSegment){
+  lastSegment=frame.segment;
+  $('action-number').textContent='МЕРИДИАМ / '+String(frame.segment).padStart(2,'0');
+  $('action-title').textContent=frame.title;$('action-description').textContent=frame.description;
+ }
+ $('process-note').hidden=frame.segment===0;
+ $('story-progress').style.transform=`scaleX(${frame.scrollProgress??frame.normalized})`;
+ document.body.dataset.chapter=String(frame.chapter);
+ document.body.dataset.stage=String(frame.state.index);
+ document.body.dataset.progress=frame.state.progress.toFixed(4);
+ document.body.dataset.scrollProgress=(frame.scrollProgress??frame.normalized).toFixed(5);
+ document.body.dataset.phase=frame.phase;
+ const reading=frame.boundary?'Сцена завершена · листайте дальше':'Действие выполняется · новый жест переключит сцену';
+ if($('action-reading').textContent!==reading)$('action-reading').textContent=reading;
+ document.body.dataset.selectedScene=String(player.index);
+ document.body.dataset.scenePlaying=String(player.moving);
+ document.body.dataset.sceneBoundary=String(frame.boundary);
+ document.body.dataset.camera=frame.cameraKey;
+}
+function render(){
+ requestAnimationFrame(render);
+ const now=performance.now(),dt=previousTick?(now-previousTick)/1000:0;previousTick=now;
+ if(document.hidden||failed||benchmarking)return;
+ // Compilation owns the scene temporarily. Keep the last complete frame visible
+ // and pause the action clock; a selected action never runs while unprepared.
+ if(preparation?.busy)return;
+ if(world&&!preparing&&preparation&&!preparation.has(player.index)){
+  preparation.request(player.index);setStatus('Готовим выбранную сцену');return;
+ }
+ if(!dirty&&!player.moving&&!audio.enabled)return;
+ const rect=presentation.getBoundingClientRect();
+ if(!dialog.open&&!contextLost){
+  if(world&&!preparing&&player.tick(dt)){dirty=true;}
+ }
+ const inStory=rect.bottom>0&&rect.top<innerHeight;
+ let current=player.frame(innerWidth<701);
+ if(dirty&&!dialog.open&&!contextLost){
+  const before=shown;shown=player.value;forward=shown>before;current=player.frame(innerWidth<701);copy(current);
+  document.body.dataset.scrollTarget=player.value.toFixed(5);
+  if(world&&inStory&&!preparing){
+   if(current.cameraKey!==lastCamera){lastCamera=current.cameraKey;world.setCamera(lastCamera);}
+   world.update(current.state,0);world.renderer.domElement.style.opacity=String(current.visualOpacity);lastPresented=current;
+   document.body.dataset.renderedScrollProgress=shown.toFixed(5);
+  }
+  dirty=false;
+ }
+ // Sound follows the selected scene action even after the fingers leave the trackpad.
+ const moving=current.phase==='action'&&player.moving&&world&&inStory&&!dialog.open&&!contextLost;
+ if(audio.enabled){
+  if(!wasAudioMoving||Math.abs(shown-lastAudioProgress)>.035)audio.previous=null;
+  audio.update({...current.state,frozen:!moving,explore:dialog.open});
+ }
+ wasAudioMoving=moving;lastAudioProgress=shown;
+}
+requestAnimationFrame(render);
+$('sound').onclick=async()=>{try{await audio.enable(!audio.enabled);$('sound').setAttribute('aria-pressed',String(audio.enabled));$('sound').querySelector('span').textContent=audio.enabled?'Выключить звук':'Включить звук';}catch(error){setStatus('Звук недоступен в этом браузере. Демонстрация продолжает работать.');console.warn(error);}};
+
+for(const link of document.querySelectorAll('[data-manual]'))link.addEventListener('click',event=>{
+ if(!dialog.showModal)return;
+ event.preventDefault();manualTrigger=link;dialog.showModal();document.body.classList.add('modal-open');
+ const iframe=document.createElement('iframe');iframe.src=link.href;iframe.title='Кофемашина Меридиам: исследование и приготовление';iframe.allow='autoplay; fullscreen';$('manual-host').replaceChildren(iframe);
+ resumeSound=audio.enabled;audio.update({index:0,progress:0,frozen:true,explore:true});void audio.enable(false);audio.previous=null;lastScrollTime=-Infinity;
+});
+$('close-manual').onclick=()=>dialog.close();
+dialog.addEventListener('close',async()=>{$('manual-host').replaceChildren();document.body.classList.remove('modal-open');lastScrollTime=-Infinity;dirty=true;manualTrigger?.focus({preventScroll:true});if(resumeSound){try{await audio.enable(true);}catch{audio.enabled=false;$('sound').setAttribute('aria-pressed','false');$('sound').querySelector('span').textContent='Включить звук';}}resumeSound=false;});
+
+try{
+ perf.mark('assetsStart');const assets=await loadAssets();perf.mark('assetsReady');world=createScene($('scene'),assets,{presentation:true});perf.mark('sceneBuilt');
+ await new Promise(requestAnimationFrame);
+ const warmState=index=>{const segment=SEGMENTS[index];return scrollFrame(index?(segment.start+segment.lead+segment.duration*.55)/TOTAL:0,innerWidth<701).state;};
+ // The hero no longer waits for every later shader variant.
+ const initialStage=preparationStage(player.index);
+ await world.warmup([warmState(initialStage)]);perf.mark('initialPrepared');
+ await Promise.all([document.fonts.load('600 40px Onest'),document.fonts.load('400 16px Onest')]);
+ // Warmup changes the working state. Restore the selected initial pose while hidden.
+ const paintInitial=()=>{const frame=player.frame(innerWidth<701);world.setCamera(frame.cameraKey);world.update(frame.state,0);world.renderer.domElement.style.opacity='1';lastPresented=frame;};
+ paintInitial();
+ await new Promise(requestAnimationFrame);
+ paintInitial();
+ document.body.dataset.firstFrame='true';perf.mark('firstFrame');
+ $('scene').setAttribute('aria-busy','false');
+ await new Promise(resolve=>{
+  const scene=$('scene');let fallback;
+  const finish=()=>{scene.removeEventListener('transitionend',ended);clearTimeout(fallback);resolve();};
+  const ended=event=>{if(event.target===scene&&event.propertyName==='opacity')finish();};
+  scene.addEventListener('transitionend',ended);
+  document.body.dataset.sceneArrival='revealing';
+  fallback=setTimeout(finish,matchMedia('(prefers-reduced-motion: reduce)').matches?0:1350);
+ });
+ document.body.dataset.sceneArrival='ready';startLinks.forEach(link=>link.removeAttribute('aria-disabled'));
+ preparing=false;previousTick=performance.now();perf.mark('interactive');$('scene-status').hidden=true;lastCamera='';dirty=true;
+ document.body.dataset.sceneReady='true';$('sound').disabled=false;
+ let preparationDone,preparationError;
+ const allPrepared=new Promise((resolve,reject)=>{preparationDone=resolve;preparationError=reject;});
+ preparation=createScenePreparation({
+  canWork:()=>!document.hidden&&!dialog.open&&!contextLost&&!benchmarking&&(!player.moving||!preparation.has(player.index)),
+  schedule:run=>setTimeout(()=>{if('requestIdleCallback' in window)requestIdleCallback(run,{timeout:250});else run();},80),
+  async prepare(index){
+   const restore=lastPresented;
+   try{await world.warmup([warmState(index)]);}
+   finally{if(restore){world.setCamera(restore.cameraKey);world.update(restore.state,0);}previousTick=performance.now();dirty=true;}
+  },
+  onChange(){
+   document.body.dataset.preparedScenes=preparation.prepared.join(',');
+   document.body.dataset.scenePreparing=String(preparation.busy);
+   if(!preparation.busy&&preparation.has(player.index))$('scene-status').hidden=true;
+   if(preparation.complete){perf.mark('allScenesPrepared');preparationDone();}
+  },onError:preparationError
+ });
+ preparation.mark(initialStage);preparation.request(player.index);preparation.start();
+ // Diagnostic scene scrubbing gets the same preparation safety as normal playback.
+ await allPrepared;
+ const drawEpisode=(u,withAudio=false)=>{const index=u<.5?13:14,segment=SEGMENTS[index],p=u<.5?u*2:(u-.5)*2;const frame=scrollFrame((segment.start+segment.lead+Math.min(.999999,p)*segment.duration)/TOTAL,innerWidth<701);frame.state.scrubCut=0;frame.state.scrubCamera=espressoCamera(u,innerWidth<701);frame.state.progress=p;frame.state.time=u*SHOT_SECONDS;world.setCamera('cup');world.update(frame.state,0);copy({...frame,cameraKey:'cup',phase:u<1?'action':'settled',boundary:u>=1});if(withAudio)audio.update({...frame.state,frozen:u>=1});return index;};
+ perf.attach({pause(){benchmarking=true;},resume(){benchmarking=false;dirty=true;lastCamera='';},draw(p){const frame=scrollFrame(p,innerWidth<701);world.setCamera(frame.cameraKey);world.update(frame.state,0);return frame.state.index;},resetStats(){world.resetDiagnostics();},setLens(value){world.setLens(value);},drawEpisode,canvas:()=>world.renderer.domElement,stats:()=>world.stats(),review(p){copy({...scrollFrame(p,innerWidth<701),phase:'settled',boundary:true});}});
+ attachShotReview({pause(){benchmarking=true;},quiet(){audio.update({index:0,progress:0,frozen:true,explore:true});},draw:drawEpisode,hero(){benchmarking=false;player.navigate(0);shown=0;pin();lastCamera='';dirty=true;}});
+ attachSequenceReview({pause(){benchmarking=true;},quiet(){audio.update({index:0,progress:0,frozen:true,explore:true});},stats:()=>world.stats(),resetStats:()=>world.resetDiagnostics(),draw(frame,sound){if(lastCamera!==frame.cameraKey){world.setCamera(frame.cameraKey);lastCamera=frame.cameraKey;}world.update(frame.state,0);world.renderer.domElement.style.opacity=String(frame.visualOpacity??1);copy(frame);audio.update({...frame.state,frozen:!sound});},hero(){benchmarking=false;player.navigate(0);shown=0;pin();lastCamera='';dirty=true;}});
+ document.body.dataset.sceneReady='true';$('sound').disabled=false;
+ world.renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();contextLost=true;setStatus('Изображение приостановлено. Описание страницы остаётся доступным.',true);});
+ world.renderer.domElement.addEventListener('webglcontextrestored',()=>{location.reload();});
+}catch(error){
+ failed=true;document.body.dataset.sceneArrival='error';$('scene').setAttribute('aria-busy','false');console.error('Coffee One scene unavailable',error);document.documentElement.classList.add('no-webgl');
+ chapters.forEach(a=>{a.inert=false;a.removeAttribute('aria-hidden');a.style.opacity='1';});
+ setStatus('Не удалось загрузить 3D. Ниже можно прочитать о решении и этапах работы.',true);
+}

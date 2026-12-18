@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#121514"><meta name="description" content="Меридиам — интерактивные сайты для производителей оборудования. Показываем устройство, работу и преимущества продукта через понятную 3D-историю.">
+ <title>Меридиам — сложное оборудование становится понятным</title>
+ <link rel="icon" href="data:,"><link rel="preload" href="../assets/fonts/meridiam-light.ttf" as="font" type="font/ttf" crossorigin>
+ <link rel="preload" href="../assets/fonts/onest-400.ttf" as="font" type="font/ttf" crossorigin>
+ <link rel="preload" href="../assets/fonts/onest-600.ttf" as="font" type="font/ttf" crossorigin>
+ <link rel="preload" as="image" href="../assets/posters/hero-desktop-39.jpg" media="(min-width:701px)" fetchpriority="high">
+ <link rel="preload" as="image" href="../assets/posters/hero-mobile-39.jpg" media="(max-width:700px)" fetchpriority="high">
+ <link rel="stylesheet" href="page.css?v=startup-39">
+ <script>document.documentElement.classList.add("scroll-ready");if(location.hash&&!['#demo','#intro'].includes(location.hash))document.documentElement.classList.add('skip-hero-poster');</script>
+ <script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script>
+</head>
+<body data-scene-arrival="loading">
+<a class="skip-link" href="#value">Перейти к пользе для бизнеса</a>
+<header class="site-header">
+ <a class="brand" href="#demo" aria-label="Меридиам — начало"><span>МЕРИДИАМ</span><small>ИНТЕРАКТИВНЫЕ РЕШЕНИЯ</small></a>
+ <nav aria-label="Навигация"><a href="#demo">Демонстрация</a><a href="#value">Для бизнеса</a><a href="#process">Как работаем</a></nav>
+ <a class="button header-cta" href="#project">Обсудить продукт <span>↗</span></a>
+</header>
+<main>
+ <section id="demo" class="presentation" aria-label="История кофемашины Меридиам, управляемая прокруткой">
+  <div class="story-anchors" aria-hidden="true"><span id="intro" data-stop="0"></span><span id="prepare" data-stop="1"></span><span id="detail" data-stop="2"></span><span id="inside" data-stop="3"></span><span id="result" data-stop="4"></span></div>
+  <div class="story-stage">
+   <div id="scene-poster" class="scene-poster" aria-hidden="true"><picture><source media="(max-width:700px)" srcset="../assets/posters/hero-mobile-39.jpg"><img src="../assets/posters/hero-desktop-39.jpg" alt="" fetchpriority="high" decoding="async" width="2812" height="1125"></picture></div>
+   <div id="scene" role="img" aria-busy="true" aria-label="Кофемашина в кухне: прокрутка показывает подготовку, внутреннее устройство и приготовление эспрессо"></div>
+   <div class="scene-veil" aria-hidden="true"></div>
+   <div class="scene-status" id="scene-status" role="status"><span class="loading-ring" aria-hidden="true"></span><span>Готовим демонстрацию</span></div>
+   <div class="scene-tools"><button id="sound" disabled aria-pressed="false">◌ <span>Включить звук</span></button></div>
+   <div class="copy-stack">
+    <article class="chapter active" data-chapter="0">
+     <p class="eyebrow">САЙТЫ ДЛЯ ПРОИЗВОДИТЕЛЕЙ ОБОРУДОВАНИЯ</p>
+     <h1><span class="hero-line">Сложное.</span> <br class="hero-break-first"><span class="hero-line">Становится</span> <br><span class="hero-line">понятным.</span></h1>
+     <p class="chapter-lead">Покажите, как работает ваш продукт.<br>Чтобы его ценность было легче увидеть.</p>
+     <p class="chapter-description">Мы создаём интерактивные сайты, которые объясняют устройство и работу оборудования. Попробуйте на примере кофемашины «Меридиам».</p>
+     <a class="button primary" href="#prepare">Посмотреть в действии <span>↓</span></a>
+     <p class="scroll-hint">Один жест — следующая сцена. Действие выполнится само; листайте дальше, когда захотите.</p>
+    </article>
+    <article class="chapter" data-chapter="1">
+     <p class="eyebrow">01 / ПОКАЗАТЬ ДЕЙСТВИЕ</p>
+     <h2>Вместо догадок —<br>понятный порядок.</h2>
+     <p class="chapter-lead">Человек видит, с чего начать и что произойдёт дальше.</p>
+     <p class="chapter-description">Последовательность действий помогает познакомиться с продуктом ещё до встречи с менеджером или первого включения.</p>
+     <div class="use-note"><span>ДЛЯ ВАШЕГО БИЗНЕСА</span><p>Объяснить использование и снять первые вопросы покупателя.</p></div>
+    </article>
+    <article class="chapter" data-chapter="2">
+     <p class="eyebrow">02 / ПРИБЛИЗИТЬ ДЕТАЛЬ</p>
+     <h2>Важное —<br>крупным планом.</h2>
+     <p class="chapter-lead">Направляем внимание туда, где находится смысл.</p>
+     <p class="chapter-description">Камера сопровождает движение рожка и показывает фиксацию. Так можно объяснить соединение, настройку или особенность вашего механизма.</p>
+     <div class="use-note"><span>ДЛЯ ВАШЕГО БИЗНЕСА</span><p>Показать конструктивное преимущество через его работу.</p></div>
+    </article>
+    <article class="chapter" data-chapter="3">
+     <p class="eyebrow">03 / ОТКРЫТЬ УСТРОЙСТВО</p>
+     <h2>То, что скрыто<br>за корпусом.</h2>
+     <p class="chapter-lead">Делаем невидимые процессы наглядными.</p>
+     <p class="chapter-description">Разрез, подсветка и короткое объяснение показывают роль каждого узла. Посетитель выбирает сцену прокруткой. Действие выполняется само; следующий жест переводит дальше.</p>
+     <div class="use-note"><span>ДЛЯ ВАШЕГО БИЗНЕСА</span><p>Объяснить принцип работы без длинной технической лекции.</p></div>
+    </article>
+    <article class="chapter" data-chapter="4">
+     <p class="eyebrow">04 / СВЯЗАТЬ С РЕЗУЛЬТАТОМ</p>
+     <h2>Теперь понятно,<br>зачем каждая деталь.</h2>
+     <p class="chapter-lead">От пути воды — к готовой чашке.</p>
+     <p class="chapter-description">Мы связываем устройство, действие и результат в одну историю. На месте кофемашины может быть ваше оборудование.</p>
+     <div class="chapter-actions"><a class="button primary" href="#value">Что это даст бизнесу <span>↓</span></a><a class="text-link" href="../" data-manual>Исследовать самостоятельно ↗</a></div>
+    </article>
+   </div>
+   <aside class="process-note" id="process-note" aria-label="Что происходит в кофемашине"><span id="action-number">КОФЕМАШИНА МЕРИДИАМ / ДЕМОНСТРАЦИЯ</span><strong id="action-title">Знакомство с продуктом</strong><p id="action-description">Один жест запускает действие. Следующий — переключает сцену.</p><span id="action-reading" class="action-reading"></span></aside>
+   <div class="story-bottom"><div class="demo-caption">КОФЕМАШИНА МЕРИДИАМ <span>Демонстрационный проект студии</span></div><nav class="chapter-nav" aria-label="Этапы демонстрации"><a href="#intro" aria-current="step" aria-label="Знакомство"><span>01</span></a><a href="#prepare" aria-label="Действие"><span>02</span></a><a href="#detail" aria-label="Деталь"><span>03</span></a><a href="#inside" aria-label="Устройство"><span>04</span></a><a href="#result" aria-label="Результат"><span>05</span></a></nav><span class="scroll-direction">Листайте ↓</span><div class="story-progress" aria-hidden="true"><i id="story-progress"></i></div></div>
+  </div>
+ </section>
+
+ <section id="value" class="content-section value-section">
+  <div class="section-heading"><p class="eyebrow">БОЛЬШЕ, ЧЕМ ЭФФЕКТНЫЙ ЭКРАН</p><h2>Один продукт.<br>Несколько задач бизнеса.</h2><p>Визуальная история помогает человеку разобраться. А сценарий сайта подводит его к следующему шагу.</p></div>
+  <div class="benefit-grid">
+   <article class="benefit"><span class="card-number">01 / ПРОДАЖИ</span><h3>Понимание<br>до первого разговора.</h3><p>Покупатель знакомится с возможностями оборудования и видит, как оно решает его задачу. Менеджер может отправить одну ссылку перед встречей.</p><div class="card-footer">Показать → объяснить → обсудить</div></article>
+   <article class="benefit"><span class="card-number">02 / ОПЫТ КЛИЕНТА</span><h3>Уверенность<br>в использовании.</h3><p>Наглядный порядок действий помогает начать работу и вернуться к нужному объяснению. Такой материал может дополнять инструкцию и поддержку.</p><div class="card-footer">Увидеть → повторить → разобраться</div></article>
+   <article class="benefit"><span class="card-number">03 / КОМАНДА</span><h3>Знакомство<br>с устройством.</h3><p>Новому сотруднику проще связать названия деталей с их назначением. Один учебный вопрос в демонстрации показывает, как можно проверить понимание.</p><div class="card-footer">Изучить → проверить → закрепить</div></article>
+  </div>
+  <p class="section-footnote">Сценарий выбираем под вашу задачу: продажи, знакомство с продуктом или обучение.</p>
+ </section>
+
+ <section id="scope" class="content-section scope-section">
+  <div class="section-heading"><p class="eyebrow">ЧТО МЫ СОЗДАЁМ</p><h2>Сайт вокруг<br>вашего продукта.</h2><p>Согласуем, что посетитель должен понять, увидеть и сделать. Под эту задачу собираем страницу.</p><a class="text-link" href="../" data-manual>Попробовать режим исследования ↗</a></div>
+  <div class="scope-list"><article><span>01</span><div><h3>Сценарий и объяснение</h3><p>Выделяем главное: кому нужен продукт, как он работает и чем полезен. Текст и движение рассказывают одну историю.</p></div></article><article><span>02</span><div><h3>Визуальная демонстрация</h3><p>Подготавливаем 3D-сцену, движения, ракурсы и разрезы. Показываем именно те детали, которые важны для понимания.</p></div></article><article><span>03</span><div><h3>Интерфейс и следующий шаг</h3><p>Оформляем страницу в стиле компании, адаптируем для разных экранов и предусматриваем переход к обращению или заявке.</p></div></article></div>
+ </section>
+
+ <section class="content-section fit-section"><p class="eyebrow">КОФЕМАШИНА МЕРИДИАМ — ПРИМЕР ПОДХОДА</p><h2>У вашего оборудования<br>тоже есть что показать.</h2><p class="wide-lead">Движение, которое сложно описать. Узел, который не виден снаружи. Преимущество, которое становится очевидным только в работе.</p><ul class="industry-list"><li>Профессиональное оборудование</li><li>Производственные линии</li><li>Инженерные системы</li><li>Механизмы и комплектующие</li></ul></section>
+
+ <section id="process" class="content-section process-section"><div class="section-heading"><p class="eyebrow">КАК МЫ РАБОТАЕМ</p><h2>От вашего устройства<br>к понятной истории.</h2></div><ol class="work-steps"><li><span>01</span><h3>Разбираемся в продукте</h3><p>Изучаем фотографии, схемы, 3D-модель и объяснения вашей команды. Определяем аудиторию и задачу страницы.</p></li><li><span>02</span><h3>Собираем сценарий</h3><p>Выбираем ключевые действия, узлы и аргументы. Согласуем, что посетитель увидит на каждом шаге.</p></li><li><span>03</span><h3>Создаём демонстрацию</h3><p>Работаем над сценой, анимацией, текстом и интерфейсом. Соединяем их в интерактивную страницу.</p></li><li><span>04</span><h3>Проверяем и запускаем</h3><p>Проверяем понятность, управление и работу на устройствах. Подключаем согласованный способ обращения.</p></li></ol></section>
+
+ <section id="project" class="content-section project-section"><p class="eyebrow">СЛЕДУЮЩАЯ ИСТОРИЯ — ВАША</p><h2>Что важно объяснить<br>о вашем продукте?</h2><p>Начнём с оборудования, вашей аудитории и задачи. Фотографии, схема или короткий рассказ помогут определить подходящий формат.</p><button class="button primary" aria-disabled="true" title="Связь со студией будет подключена позже">Обсудить мой продукт <span>↗</span></button><a class="text-link" href="#demo">Вернуться к демонстрации ↑</a></section>
+</main>
+<a class="contact-link button" href="#project" aria-label="Связь со студией Меридиам"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8 9 9 0 0 1-3.2-.6L4 20l1.1-4.8a8 8 0 1 1 14.9-3.7Z"/></svg></a>
+<footer class="site-footer"><a class="brand" href="#demo"><span>МЕРИДИАМ</span><small>ИНТЕРАКТИВНЫЕ РЕШЕНИЯ</small></a><p>Делаем ценность вашего продукта очевидной.</p><a href="../assets/audio/credits.html" target="_blank" rel="noopener">Источники звуков</a></footer>
+<dialog id="manual-dialog" aria-labelledby="manual-title"><div class="manual-bar"><span id="manual-title">КОФЕМАШИНА МЕРИДИАМ · САМОСТОЯТЕЛЬНОЕ ИССЛЕДОВАНИЕ</span><button id="close-manual">Вернуться на страницу <span>×</span></button></div><div id="manual-host"></div></dialog>
+<noscript><p class="no-script">Интерактивная демонстрация работает с JavaScript. Описание услуги доступно ниже.</p></noscript>
+<script type="module" src="page.js?v=startup-39"></script>
+</body>
+</html>

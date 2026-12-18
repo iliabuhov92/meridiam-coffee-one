@@ -1,0 +1,51 @@
+[
+  {
+    "name": "water",
+    "author": "FOSSarts",
+    "source": "https://freesound.org/people/FOSSarts/sounds/740116/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "water.mp3"
+  },
+  {
+    "name": "tamp",
+    "author": "sokworks",
+    "source": "https://freesound.org/people/sokworks/sounds/868498/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "tamp.mp3"
+  },
+  {
+    "name": "espresso",
+    "author": "sokworks",
+    "source": "https://freesound.org/people/sokworks/sounds/868496/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "espresso.mp3"
+  },
+  {
+    "name": "steam",
+    "author": "sokworks",
+    "source": "https://freesound.org/people/sokworks/sounds/868483/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "steam.mp3"
+  },
+  {
+    "name": "lock",
+    "author": "dsmolenaers",
+    "source": "https://freesound.org/people/dsmolenaers/sounds/190973/",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "file": "lock.mp3"
+  },
+  {
+    "name": "cup",
+    "author": "squidge316",
+    "source": "https://freesound.org/people/squidge316/sounds/404922/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "cup.mp3"
+  },
+  {
+    "name": "grounds",
+    "author": "paulmerlo",
+    "source": "https://freesound.org/people/paulmerlo/sounds/539273/",
+    "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "grounds.mp3"
+  }
+]
