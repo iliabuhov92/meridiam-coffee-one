@@ -35,6 +35,7 @@ body[data-scene-arrival="ready"] .scene-poster{visibility:hidden}
 .no-webgl .scene-poster{display:none}
 @media(max-width:700px){.scene-poster img{left:50%;transform:translateX(-50%)}}
 /* Live rendering fades over the matching still, only once fully prepared. */
+#opening-fade{position:absolute;inset:0;pointer-events:none;background:#000;opacity:0}
 #scene{opacity:0;transition:opacity .38s cubic-bezier(.4,0,.2,1)}
 body[data-scene-arrival="revealing"] #scene,body[data-scene-arrival="ready"] #scene{opacity:1}
 .story-stage{background:radial-gradient(ellipse at 75% 40%,#26322d88,transparent 62%),#121715}
@@ -90,7 +91,12 @@ body.modal-open .contact-link{visibility:hidden}
 @media(max-width:700px){
  body[data-presentation-detail="true"] .site-header{visibility:hidden}
  body[data-presentation-detail="true"] #scene{inset:0}
- body[data-presentation-detail="true"] .scene-veil{display:block;background:linear-gradient(0deg,#101715 0%,#101715fa 17%,#101715d9 26%,#10171500 43%),linear-gradient(180deg,#10171555,transparent 18%)}
+ .scene-veil{background:none}
+ .scene-veil::before,.scene-veil::after{content:"";position:absolute;inset:0;transition:opacity .65s ease-in-out}
+ .scene-veil::before{background:linear-gradient(0deg,#111815 0%,#111815fb 27%,#111815a6 42%,#11181500 64%)}
+ body[data-presentation-detail="true"] .scene-veil::before{opacity:0}
+ body[data-presentation-detail="true"] .scene-veil::after{opacity:1}
+ .scene-veil::after{opacity:0;background:linear-gradient(0deg,#101715 0%,#101715fa 17%,#101715d9 26%,#10171500 43%),linear-gradient(180deg,#10171555,transparent 18%)}
  body[data-presentation-detail="true"] .copy-stack{display:none}
  body[data-presentation-detail="true"] .process-note{top:max(14px,env(safe-area-inset-top,0px));left:14px;right:14px;bottom:auto;width:auto!important;height:102px;min-height:0;padding:12px 14px;border-radius:22px;background:var(--panel);}
  body[data-presentation-detail="true"] .process-note>span:first-child{display:block;font-size:9px;line-height:14px;padding-right:112px}

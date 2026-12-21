@@ -12,3 +12,12 @@ type-lab/
 *.blend
 *.blend1
 *.log
+
+# Intermediate Blender outputs kept on the workstation
+assets/lighting/kitchen-light-final.hdr
+assets/lighting/kitchen-light.hdr
+assets/lighting/kitchen-geometry.bin.gz
+assets/lighting/kitchen-geometry.json
+assets/lighting/room-metal-21.hdr
+assets/lighting/room-glass-21.hdr
+assets/lighting/room-jug-27.hdr

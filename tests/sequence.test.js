@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {TANK_GAIN,ACTION_SECONDS,actionTime,waterTransfer,waterColumn,waterDrop,mechanismSample,routeActivity,wettingColumn,buttonPress,contactCues} from '../src/sequence.js';
 import {DURATIONS,lidOpen,pose,CUES,grainAt,GRAINS,doseAmounts} from '../src/motion.js';
-import {createSceneGestures,CAMERA_SECONDS} from '../showcase/scene-gestures.js';
+import {createSceneGestures,CAMERA_SECONDS,OPENING_SECONDS} from '../showcase/scene-gestures.js';
 import {soundActivity} from '../src/audio.js';
 const near=(a,b,e=1e-7)=>assert.ok(Math.abs(a-b)<e,`${a} != ${b}`);
 test('production actions use authored physical seconds and stay independent of wheel energy',()=>{
@@ -10,7 +10,7 @@ test('production actions use authored physical seconds and stay independent of w
  for(let i=1;i<15;i++)near(actionTime(i,1),actionTime(i+1,0));
  const player=createSceneGestures();player.navigate(2);for(let i=0;i<Math.round((CAMERA_SECONDS+2.6)*60);i++)player.tick(1/60);
  near(player.frame().state.progress,.5,1e-6);
- assert.ok(ACTION_SECONDS.reduce((a,b)=>a+b)+15*CAMERA_SECONDS<80);
+ assert.ok(ACTION_SECONDS.reduce((a,b)=>a+b)+14*CAMERA_SECONDS+OPENING_SECONDS<80);
 });
 test('both vessels conserve the same transfer and lid stays open through the final drops',()=>{
  let last=0;

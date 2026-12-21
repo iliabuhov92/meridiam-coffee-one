@@ -31,7 +31,7 @@ let lastAudioProgress=0,wasAudioMoving=false,manualTrigger=null,resumeSound=fals
 const audio=new CoffeeAudio(),player=createSceneGestures(earlyGesture);
 let previousTick=0,nativeNavigation=false,touchY=null,freshTouch=false;
 document.body.dataset.scrollMode='scenes-29a';
-document.body.dataset.release='contacts-47';
+document.body.dataset.release='fade-50';
 const parameters=new URLSearchParams(location.search);
 const {performancePanel}=parameters.has('perf')||parameters.has('poster')?await import('./performance.js'):{performancePanel:()=>({mark(){},attach(){}})};
 const perf=performancePanel();let benchmarking=false,preparing=true;
@@ -206,7 +206,11 @@ function render(){
     if(fastFrames>=45)paceShadows=false;
    }
    current.state.paceShadows=paceShadows&&player.moving;
-   world.update(current.state,0);world.renderer.domElement.style.opacity=String(current.visualOpacity);lastPresented=current;
+   world.update(current.state,0);
+   // Cover the poster and live scene together, below the text and controls.
+   if(current.openingFade||lastPresented?.openingFade)$('opening-fade').style.opacity=String(current.openingFade?1-current.visualOpacity:0);
+   world.renderer.domElement.style.opacity=String(current.openingFade?1:current.visualOpacity);
+   lastPresented=current;
    document.body.dataset.renderedScrollProgress=shown.toFixed(5);
   }
   dirty=false;
@@ -264,7 +268,13 @@ try{
  const allPrepared=new Promise((resolve,reject)=>{preparationDone=resolve;preparationError=reject;});
  preparation=createScenePreparation({
   canWork:()=>!document.hidden&&!dialog.open&&!detailsDialog.open&&!contextLost&&!benchmarking&&(!player.moving||!preparation.has(player.index)),
-  schedule:run=>setTimeout(()=>{if(!preparation.has(player.index))run();else if('requestIdleCallback' in window)requestIdleCallback(run,{timeout:250});else run();},preparation.has(player.index)?80:0),
+  schedule:run=>{
+   // Start the reservoir offscreen immediately after the hero is painted.
+   if(player.index===0&&!preparation.has(1)&&!document.hidden&&!dialog.open&&!detailsDialog.open&&!contextLost&&!benchmarking){
+    requestAnimationFrame(run);return;
+   }
+   setTimeout(()=>{if(!preparation.has(player.index))run();else if('requestIdleCallback' in window)requestIdleCallback(run,{timeout:250});else run();},preparation.has(player.index)?80:0);
+  },
   async prepare(index){
    const restore=lastPresented;
    try{await world.warmup([warmState(index)]);}

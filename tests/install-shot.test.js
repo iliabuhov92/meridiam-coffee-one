@@ -1,3 +1,4 @@
+import {gunzipSync} from 'node:zlib';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -7,7 +8,8 @@ import * as THREE from '../vendor/three.module.js';
 
 const near=(a,b,e=2e-6)=>assert.ok(Math.abs(a-b)<e,`${a} != ${b}`);
 test('browser Bezier channels reproduce 501 independently evaluated Blender poses',()=>{
- const frames=JSON.parse(readFileSync(new URL('../review/install-episode/blender-evaluation.json',import.meta.url)));
+ const frames=JSON.parse(gunzipSync(readFileSync(new URL('./fixtures/install-poses.json.gz',import.meta.url))));
+ assert.equal(frames.length,501);
  for(const f of frames){
   const object=installPose(f.p),camera=installCamera(f.p),portrait=installCamera(f.p,true);
   const actual=[...object.position,object.rotation[1],...camera.position,...camera.target,...portrait.position,...portrait.target];
