@@ -33,9 +33,10 @@ test('business chapters are ordered and jump links land in their own chapter',()
   const end=chapterStops[i+1]??1;assert.ok(end>chapterStops[i]);assert.equal(scrollFrame(chapterStops[i]+(end-chapterStops[i])*.08).chapter,i);
  }
 });
-test('page keeps contact unconnected and manual exploration points at the existing project',()=>{
+test('page offers the four studio channels and manual exploration points at the existing project',()=>{
  const html=readFileSync(new URL('../showcase/index.html',import.meta.url),'utf8');
- assert.match(html,/aria-disabled="true"[^>]*>Обсудить мой продукт/);
+ assert.match(html,/id="contactProject" aria-controls="contactRail"/);
+ assert.deepEqual([...html.matchAll(/data-channel="([^"]+)"/g)].map(m=>m[1]).sort(),['email','max','phone','telegram']);
  assert.match(html,/href="\.\.\/manual\.html" data-manual/);
  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(ids.length,new Set(ids).size);
  for(const m of html.matchAll(/href="#([^"]+)"/g))assert.ok(ids.includes(m[1]),m[1]);

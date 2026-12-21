@@ -65,12 +65,12 @@ body[data-scene-arrival="ready"] .scene-status:not(.error){top:90px}
 .scroll-ready .process-note{top:164px;bottom:auto;min-height:220px}
 .contact-link{position:fixed;z-index:30;right:4vw;bottom:max(24px,env(safe-area-inset-bottom));width:72px;height:72px;min-height:72px;padding:0;border-radius:50%;background:linear-gradient(145deg,#7e96913d,#18221ff5 35%,#101916f5 72%,#748b8035);border-color:#c5dbce59;box-shadow:inset 0 1px 2px #e2f4e950,0 8px 26px #0005}
 .contact-link{justify-content:center;gap:0}
-.contact-link svg{flex:none;width:28px;height:28px}
+#contactToggle svg{flex:none;width:28px;height:28px}
 .scroll-ready .story-bottom{right:calc(4vw + 145px)}
 @media(max-width:700px){
  .scroll-ready .process-note,body[data-stage] .process-note{top:105px;right:6vw;bottom:auto;width:min(166px,43vw)!important;min-height:194px}
  .contact-link{right:5vw;bottom:max(18px,env(safe-area-inset-bottom));width:60px;height:60px;min-height:60px;padding:0}
- .contact-link svg{width:25px;height:25px}
+ #contactToggle svg{width:25px;height:25px}
  .scroll-ready .story-bottom{right:calc(5vw + 110px);flex-wrap:wrap;gap:9px}
  .demo-caption{font-size:8px;max-width:120px;line-height:1.4}
  .chapter-nav{gap:5px}
@@ -138,3 +138,21 @@ body[data-start-request] .primary[href="#prepare"]::after{content:"";position:ab
 .loading-skip{display:none}
 body[data-start-request] .loading-skip{display:block;width:fit-content;font-size:12px;color:#dee9ec;padding:12px 0}
 body[data-start-request] .scroll-hint{display:none}
+
+#contactToggle{width:100%;height:100%;min-height:0;justify-content:center;padding:0;border:0;border-radius:50%;background:transparent;color:white}
+#contactToggle[aria-expanded=true] svg{display:none}
+#contactToggle[aria-expanded=true]::after{content:'×';font-size:26px}
+.contact-rail,.phone-panel{position:absolute;bottom:calc(100% + 12px);display:flex;flex-direction:column;background:#111a19fa;color:#fff;box-shadow:0 10px 36px #0007;border:1px solid #c5dbce59}
+.contact-rail{right:calc(50% - 30px);padding:6px;border-radius:32px;gap:6px}
+.contact-rail button,.phone-panel :is(button,a){display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#324440,#121c19);color:white;border:1px solid #c5dbce59;height:46px;font-size:13px;border-radius:14px}
+.contact-rail button{position:relative;width:46px;border-radius:50%;font-size:11px}
+.contact-rail svg{width:22px;height:22px}
+.contact-rail button:is(:hover,[aria-expanded=true]),.phone-panel :is(button,a):hover{background:#36534a;border-color:#cbebdd}
+.contact-label{position:absolute;right:56px;white-space:nowrap;padding:9px 12px;background:#111a19;border:1px solid #c5dbce59;border-radius:12px;color:white;font-size:12px;pointer-events:none}
+.contact-link:has(.phone-panel:not([hidden])) .contact-label{display:none}
+.phone-panel{right:calc(50% + 40px);width:min(272px,calc(100vw - 112px));border-radius:20px;gap:10px;padding:16px;max-height:calc(100dvh - 120px);overflow:auto;overscroll-behavior:contain}
+.phone-panel span{font-size:12px;color:#bfd4ce}
+.phone-panel strong{font-size:15px;overflow-wrap:anywhere;user-select:text}
+.phone-panel :is(button,a){flex:none}
+#copyStatus:empty{display:none}
+@media(max-height:340px){.contact-rail{gap:2px;padding:4px;right:0}.contact-rail button{height:40px;width:40px}}

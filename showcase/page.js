@@ -1,3 +1,4 @@
+import './contacts.js';
 import {MOBILE_CHAPTERS,MOBILE_ACTIONS} from './mobile-copy.js';
 import {createScenePreparation,preparationStage} from './scene-preparation.js?v=startup-39';
 import {espressoCamera,SHOT_SECONDS} from '../src/espresso-shot.js?v=pilot-34a';
@@ -30,7 +31,7 @@ let lastAudioProgress=0,wasAudioMoving=false,manualTrigger=null,resumeSound=fals
 const audio=new CoffeeAudio(),player=createSceneGestures(earlyGesture);
 let previousTick=0,nativeNavigation=false,touchY=null,freshTouch=false;
 document.body.dataset.scrollMode='scenes-29a';
-document.body.dataset.release='scroll-exit-46';
+document.body.dataset.release='contacts-47';
 const parameters=new URLSearchParams(location.search);
 const {performancePanel}=parameters.has('perf')||parameters.has('poster')?await import('./performance.js'):{performancePanel:()=>({mark(){},attach(){}})};
 const perf=performancePanel();let benchmarking=false,preparing=true;
