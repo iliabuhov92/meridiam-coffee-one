@@ -9,9 +9,15 @@
  <link rel="preload" href="../assets/fonts/onest-600.woff2" as="font" type="font/woff2" crossorigin>
  <link rel="preload" as="image" href="../assets/posters/hero-desktop-39.jpg" media="(min-width:701px)" fetchpriority="high">
  <link rel="preload" as="image" href="../assets/posters/hero-mobile-39.jpg" media="(max-width:700px)" fetchpriority="high">
- <link rel="stylesheet" href="style-003d48f36345.css">
- <script>document.documentElement.classList.add("scroll-ready");if(location.hash&&!['#demo','#intro'].includes(location.hash))document.documentElement.classList.add('skip-hero-poster');</script>
+ <link rel="preload" as="fetch" crossorigin href="../assets/fast45/carafe.bin.gz">
+ <link rel="preload" as="fetch" crossorigin href="../assets/fast45/counter.hdr.gz">
+ <link rel="preload" as="fetch" crossorigin href="../assets/fast45/machine.hdr.gz">
+ <link rel="stylesheet" href="style-0acabf284452.css">
+ <script>document.documentElement.classList.add("scroll-ready");</script>
  <script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script>
+<link rel="modulepreload" href="chunk-AUHLVY7N.js">
+ <link rel="modulepreload" href="chunk-PBCW5KZB.js">
+ <link rel="modulepreload" href="chunk-73O5RK7D.js">
 </head>
 <body data-scene-arrival="loading">
 <a class="skip-link" href="#value">Перейти к пользе для бизнеса</a>
@@ -27,7 +33,7 @@
    <div id="scene-poster" class="scene-poster" aria-hidden="true"><picture><source media="(max-width:700px)" srcset="../assets/posters/hero-mobile-39.jpg"><img src="../assets/posters/hero-desktop-39.jpg" alt="" fetchpriority="high" decoding="async" width="2812" height="1125"></picture></div>
    <div id="scene" role="img" aria-busy="true" aria-label="Кофемашина в кухне: прокрутка показывает подготовку, внутреннее устройство и приготовление эспрессо"></div>
    <div class="scene-veil" aria-hidden="true"></div>
-   <div class="scene-status" id="scene-status" role="status"><span class="loading-ring" aria-hidden="true"></span><span>Готовим демонстрацию</span></div>
+   <div class="scene-status" id="scene-status" role="status" hidden></div>
    <div class="scene-tools"><button id="sound" disabled aria-pressed="false">◌ <span>Включить звук</span></button></div>
    <div class="copy-stack">
     <article class="chapter active" data-chapter="0">
@@ -35,7 +41,8 @@
      <h1><span class="hero-line">Сложное.</span> <br class="hero-break-first"><span class="hero-line">Становится</span> <br> <span class="hero-line">понятным.</span></h1>
      <p class="chapter-lead">Покажите, как работает ваш продукт.<br> Чтобы его ценность было легче увидеть.</p>
      <p class="chapter-description">Мы создаём интерактивные сайты, которые объясняют устройство и работу оборудования. Попробуйте на примере кофемашины «Меридиам».</p>
-     <a class="button primary" href="#prepare">Посмотреть в действии <span>↓</span></a>
+     <a class="button primary" href="#prepare"><span id="start-label" aria-live="polite">Посмотреть в действии</span> <span>↓</span></a>
+     <a class="loading-skip" href="#value">О пользе для бизнеса ↓</a>
      <p class="scroll-hint">Один жест — следующая сцена. Действие выполнится само; листайте дальше, когда захотите.</p>
     </article>
     <article class="chapter" data-chapter="1">
@@ -105,6 +112,32 @@
  <div class="mobile-details-heading"><h2 id="mobile-details-title"></h2><button id="mobile-details-close" aria-label="Закрыть подробное описание">×</button></div>
  <div id="mobile-details-content" class="mobile-details-content"></div>
 </dialog>
-<script type="module" src="app-Z4GVALMZ.js"></script>
+<script>
+ // The entry module can still be downloading when the visitor starts.
+ (()=>{
+ const controller=new AbortController(),opts={signal:controller.signal},body=document.body;
+ const start=document.getElementById('start-label');
+ let y=null,distance=0;
+ function queue(){
+  if(body.hasAttribute('data-start-request'))return;
+  body.dataset.startRequest='1';start.textContent='Загружаем сцену…';
+ }
+ function move(e,delta){
+  if(scrollY>1||location.hash&&!['#intro','#demo'].includes(location.hash)||e.ctrlKey||e.metaKey||!e.cancelable)return;
+  if(delta>0){e.preventDefault();distance+=delta;if(distance>=14)queue();}
+ }
+ addEventListener('wheel',e=>move(e,e.deltaY*(e.deltaMode?16:1)),{...opts,passive:false});
+ addEventListener('touchstart',e=>{y=e.touches.length===1?e.touches[0].clientY:null;distance=0;},opts);
+ addEventListener('touchmove',e=>{if(y===null||e.touches.length!==1)return;const next=e.touches[0].clientY;move(e,y-next);y=next;},{...opts,passive:false});
+ document.addEventListener('click',e=>{
+  if(e.target.closest('a[href^="#"]:not([href="#prepare"])')){
+   delete body.dataset.startRequest;start.textContent='Посмотреть в действии';
+  }
+ },opts);
+ start.parentElement.addEventListener('click',e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();queue();}},opts);
+ addEventListener('controller-ready',()=>controller.abort(),{once:true});
+ })();
+</script>
+<script type="module" src="app-UYU4NFEC.js"></script>
 </body>
 </html>

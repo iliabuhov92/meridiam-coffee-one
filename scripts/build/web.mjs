@@ -8,6 +8,9 @@ const css=(await esbuild.transform(await readFile('showcase/page.css','utf8'),{l
 const cssFile='style-'+createHash('sha256').update(css).digest('hex').slice(0,12)+'.css';await writeFile('showcase/'+cssFile,css);
 let html=await readFile('showcase/index.html','utf8');
 html=html.replace(/href="(?:page|style-[\w-]+)\.css(?:\?[^" ]*)?"/,`href="${cssFile}"`).replace(/src="(?:page|app-[\w-]+)\.js(?:\?[^" ]*)?"/,`src="${entry}"`);
+const imports=result.metafile.outputs['showcase/'+entry].imports.filter(i=>i.kind==='import-statement');
+const hints=imports.map(i=>'<link rel="modulepreload" href="'+path.basename(i.path)+'">').join('\n ');
+html=html.replace(/<link rel="modulepreload"[^>]+>\s*/g,'').replace('</head>',hints+'\n</head>');
 await writeFile('showcase/index.html',html);
 // Remove only previously generated files; source modules remain available for diagnostics and development.
 const keep=new Set([...Object.keys(result.metafile.outputs).map(p=>path.basename(p)),cssFile]);

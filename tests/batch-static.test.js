@@ -14,7 +14,9 @@ test('excluded animated object retains its identity and can move independently',
 });
 test('transparent and different shadow-state meshes are not folded into opaque batches',()=>{
  const {parent,meshes}=setup();meshes[0].material=meshes[0].material.clone();meshes[0].material.transparent=true;meshes[1].castShadow=true;
- assert.deepEqual(batchStaticSiblings(parent),{batches:0,removedDraws:0});assert.ok(meshes.every(m=>m.visible));
+ assert.deepEqual(batchStaticSiblings(parent),{batches:1,removedDraws:1});
+ assert.deepEqual(meshes.map(m=>m.visible),[true,true,false,false]);
+ assert.equal(parent.children.at(-1).castShadow,false);
 });
 
 test('frozen batch local matrices still follow an animated parent without changing vertices',()=>{

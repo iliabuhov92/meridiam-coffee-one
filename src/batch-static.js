@@ -16,7 +16,7 @@ export function batchStaticSiblings(scene,excluded=new Set()){
    if(!groups.has(key))groups.set(key,[]);groups.get(key).push(mesh);
   }
   for(const meshes of groups.values()){
-   if(meshes.length<3)continue;
+   if(meshes.length<2)continue;
    const geometries=meshes.map(m=>{m.updateMatrix();const g=m.geometry.clone();return g.applyMatrix4(m.matrix);});
    const geometry=new BufferGeometry();
    for(const key of Object.keys(geometries[0].attributes)){

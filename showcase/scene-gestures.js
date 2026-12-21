@@ -34,8 +34,7 @@ export function createGestureLatch(){
  return {push,reset};
 }
 
-export function createSceneGestures(){
- const gestures=createGestureLatch();
+export function createSceneGestures(gestures=createGestureLatch()){
  let index=0,elapsed=0,playing=false,departure=null,fadeOut=false,fadeFromOpacity=1;
  const lastIndex=SEGMENTS.length-1;
  const duration=()=>index?CAMERA_SECONDS+actionSeconds(index):CAMERA_SECONDS;

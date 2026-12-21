@@ -31,16 +31,15 @@ dialog{padding:0;border:1px solid #c7e2f047;border-radius:20px;background:#11191
    horizontal lens shift as setViewOffset, rather than stretching object-fit. */
 .scene-poster{z-index:0;overflow:hidden;transition:none}
 .scene-poster img{position:absolute;top:0;left:69%;height:100%;width:auto;max-width:none;transform:translateX(-69%);object-fit:initial}
-.skip-hero-poster .scene-poster,body[data-scene-arrival="ready"] .scene-poster{visibility:hidden}
+body[data-scene-arrival="ready"] .scene-poster{visibility:hidden}
 .no-webgl .scene-poster{display:none}
 @media(max-width:700px){.scene-poster img{left:50%;transform:translateX(-50%)}}
 /* Live rendering fades over the matching still, only once fully prepared. */
-#scene{opacity:0;transition:opacity 1.2s cubic-bezier(.4,0,.2,1)}
+#scene{opacity:0;transition:opacity .38s cubic-bezier(.4,0,.2,1)}
 body[data-scene-arrival="revealing"] #scene,body[data-scene-arrival="ready"] #scene{opacity:1}
 .story-stage{background:radial-gradient(ellipse at 75% 40%,#26322d88,transparent 62%),#121715}
 body[data-scene-arrival="loading"] .scene-tools,body[data-scene-arrival="revealing"] .scene-tools{visibility:hidden}
 body:not([data-scene-arrival="ready"]) .chapter-nav,body:not([data-scene-arrival="ready"]) .scroll-direction,body:not([data-scene-arrival="ready"]) .scroll-hint{visibility:hidden}
-body:not([data-scene-arrival="ready"]) .chapter .primary[href="#prepare"]{opacity:.45;cursor:wait}
 .scene-status:not(.error){display:flex;align-items:center;gap:11px;padding:13px 18px;border:1px solid #c7e2f030;border-radius:24px;background:#111a19b8;color:#e6efec}
 .loading-ring{width:15px;height:15px;flex:none;border:1px solid #d5e5eb35;border-top-color:#e6efec;border-radius:50%;animation:loading-turn 1.2s linear infinite}
 @keyframes loading-turn{to{transform:rotate(360deg)}}
@@ -59,7 +58,6 @@ body[data-scene-arrival="ready"] .scene-status:not(.error){top:90px}
 .chapter[data-chapter="0"] .chapter-lead{animation-delay:.52s}
 .chapter[data-chapter="0"] .chapter-description{animation-delay:.68s}
 .chapter[data-chapter="0"] .primary{animation-delay:.84s}
-body:not([data-scene-arrival="ready"]) .chapter[data-chapter="0"] .primary{--intro-opacity:.45}
 @keyframes intro-copy-in{from{opacity:0;transform:translateY(6px)}to{opacity:var(--intro-opacity,1);transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.chapter[data-chapter="0"] :is(.eyebrow,.hero-line,.chapter-lead,.chapter-description,.primary){animation:none}}
 
@@ -131,3 +129,12 @@ body.modal-open .contact-link{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.process-note.caption-enter :is(strong,p){animation:none}}
 .no-webgl body[data-presentation-detail="true"] .copy-stack{display:block}
 .no-webgl .mobile-story-copy{display:none!important}
+body[data-scene-arrival="loading"] .primary[href="#prepare"]{position:relative;overflow:hidden}
+body[data-start-request] .primary[href="#prepare"]::after{content:"";position:absolute;bottom:0;left:0;width:var(--loaded,0%);height:3px;background:#90cee1;transition:width .2s}
+#start-label{font:inherit;color:inherit}
+#start-label+span{flex:none}
+@media(prefers-reduced-motion:reduce){body[data-start-request] .primary[href="#prepare"]::after{transition:none}}
+
+.loading-skip{display:none}
+body[data-start-request] .loading-skip{display:block;width:fit-content;font-size:12px;color:#dee9ec;padding:12px 0}
+body[data-start-request] .scroll-hint{display:none}

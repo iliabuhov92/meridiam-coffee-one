@@ -1,3 +1,4 @@
+import {gunzipSync} from 'node:zlib';
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';import {webcrypto} from 'node:crypto';
 function setup({corrupt=false}={}){
  const listeners={},stores=new Map();let online=true,requests=0,activated=false;
@@ -7,5 +8,5 @@ function setup({corrupt=false}={}){
  vm.runInNewContext(readFileSync(new URL('../sw.js',import.meta.url),'utf8'),{self,caches,fetch,URL,crypto:webcrypto,Uint8Array,AbortController,setTimeout,clearTimeout});
  return {stores,get requests(){return requests;},get activated(){return activated;},offline(){online=false;},async install(){let pending;listeners.install({waitUntil(p){pending=p;}});await pending;},async request(path,mode='cors'){let response;listeners.fetch({request:{url:'https://example.test/coffee/'+path,method:'GET',mode},respondWith(p){response=p;}});return await response;}};
 }
-test('only a complete integrity-checked release activates; saved page works offline',async()=>{const env=setup();await env.install();assert.ok(env.activated);env.offline();const page=await env.request('showcase/?v=offline','navigate');assert.match(await page.text(),/Посмотреть в действии/);const before=env.requests;const model=await env.request('assets/models/carafe.bin?v=details-04');assert.equal((await model.arrayBuffer()).byteLength,992360);assert.equal(env.requests,before);});
+test('only a complete integrity-checked release activates; saved page works offline',async()=>{const env=setup();await env.install();assert.ok(env.activated);env.offline();const page=await env.request('showcase/?v=offline','navigate');assert.match(await page.text(),/Посмотреть в действии/);const before=env.requests;const model=await env.request('assets/fast45/carafe.bin.gz');assert.deepEqual(gunzipSync(await model.arrayBuffer()),readFileSync(new URL('../assets/models/carafe.bin',import.meta.url)));assert.equal(env.requests,before);});
 test('a damaged cache installation is removed and cannot replace the working release',async()=>{const env=setup({corrupt:true});await assert.rejects(env.install(),/Incomplete cache/);assert.equal(env.stores.size,0);assert.equal(env.activated,false);});

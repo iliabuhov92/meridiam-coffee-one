@@ -571,7 +571,7 @@ export function createScene(container,assets={},options={}){
  const batching=options.presentation?batchStaticSiblings(scene,new Set([...shell,...buttons,...buttonIndicators,heatChannel,heatWire,group,groupCollar,basket,tankLid,tankWater,pouringWater,groundsFall,grains,grounds,spoonCoffee,piston,returnSpring,...checkValves,valveRod,valveSeal,coffee,crema,waterSurface,meniscus,glassCaustic,tamperContact,pitcherContact,taskLightDiffuser,polishedPanel,...liquidStreams,...shotDrops,espressoSurface,...impactRings,...pourRings,...waterDrops,cupContact,filterContact,waterStream,...markers.map(m=>m.m),traceBeacon,...traceTrail])):{batches:0,removedDraws:0};
  let reflectionDrawn=false;
  if(options.presentation){const drawReflection=polishedPanel.onBeforeRender;polishedPanel.onBeforeRender=function(...args){if(reflectionDrawn)return;reflectionDrawn=true;drawReflection.apply(this,args);};}
- let scrollShadowKey='';
+ let scrollShadowKey='',lastShadowTime=-Infinity;
  setCamera();camera.position.copy(camPos);look.copy(camTarget);camera.lookAt(look);cameraElapsed=cameraDuration;
  const restingJugLevels=[levelForVolume(FULL_VOLUME,0),levelForVolume(FULL_VOLUME*.3,0)];
  let lastSurfaceLevel=NaN,lastSurfaceTilt=NaN,lastGroundCompression=NaN;
@@ -732,7 +732,9 @@ export function createScene(container,assets={},options={}){
  if(s.scrollDriven){
   // Camera movement alone cannot change a world-space shadow map.
   const shadowKey=[index,index<=6?p:0,cutAmount>.02,cutAmount<.1,cutAmount>.94,0].join(':');
-  if(shadowKey!==scrollShadowKey){renderer.shadowMap.needsUpdate=true;scrollShadowKey=shadowKey;}
+  if(shadowKey!==scrollShadowKey&&(!s.paceShadows||index!==lastShadowIndex||performance.now()-lastShadowTime>=65)){
+   renderer.shadowMap.needsUpdate=true;scrollShadowKey=shadowKey;lastShadowTime=performance.now();
+  }
  }
  if(index!==lastShadowIndex||s.acting&&index<=6&&dt>0||shadowClock>.1&&(shadowTransition||s.explore)){renderer.shadowMap.needsUpdate=true;shadowClock=0;lastShadowIndex=index;lastShadowCut=cutAmount;}
  productLens.configure(camera.position.distanceTo(look),viewWidth*renderer.getPixelRatio(),viewHeight*renderer.getPixelRatio(),lensAllowed&&!!options.presentation&&!mobile()&&quality!=='balanced'&&cutAmount<.01);
