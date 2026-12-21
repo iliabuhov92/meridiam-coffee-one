@@ -65,6 +65,12 @@ export function createSceneGestures(gestures=createGestureLatch()){
   elapsed=instant?duration():0;playing=!instant&&(index>0||previousIndex>0);
  }
  function input(delta,now,options){
+  // Native touch scrolling must own the first movement and the entire swipe.
+  // Once the final shot settles there is no next scene to debounce.
+  if(index===lastIndex&&!playing&&delta>0){
+   gestures.reset();
+   return false;
+  }
   const step=gestures.push(delta,now,options);
   if(!step)return true;
   if(index===0&&step<0||index===lastIndex&&step>0)return false;

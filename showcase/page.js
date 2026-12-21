@@ -30,7 +30,7 @@ let lastAudioProgress=0,wasAudioMoving=false,manualTrigger=null,resumeSound=fals
 const audio=new CoffeeAudio(),player=createSceneGestures(earlyGesture);
 let previousTick=0,nativeNavigation=false,touchY=null,freshTouch=false;
 document.body.dataset.scrollMode='scenes-29a';
-document.body.dataset.release='fast-start-45b';
+document.body.dataset.release='scroll-exit-46';
 const parameters=new URLSearchParams(location.search);
 const {performancePanel}=parameters.has('perf')||parameters.has('poster')?await import('./performance.js'):{performancePanel:()=>({mark(){},attach(){}})};
 const perf=performancePanel();let benchmarking=false,preparing=true;
@@ -74,6 +74,7 @@ addEventListener('touchstart',event=>{touchY=event.touches.length===1?event.touc
 addEventListener('touchmove',event=>{
  if(detailsDialog.open||dialog.open||touchY===null||event.touches.length!==1)return;
  const y=event.touches[0].clientY,delta=touchY-y;touchY=y;
+ if(delta===0)return;
  if(gesture(delta,{freshContact:freshTouch},event.timeStamp))event.preventDefault();if(Math.abs(delta)>=.5)freshTouch=false;
 },{passive:false});
 for(const name of ['touchend','touchcancel'])addEventListener(name,()=>{touchY=null;},{passive:true});
@@ -84,7 +85,15 @@ addEventListener('keydown',event=>{
  if(delta&&gesture(delta))event.preventDefault();
 });
 addEventListener('scroll',()=>{
- if(nativeNavigation||!inControlledArea()||preparing)return;
+ if(!inControlledArea()||preparing)return;
+ if(nativeNavigation){
+  // Native momentum on the way back can overshoot the sticky boundary.
+  // Stop on the last shot, without mapping the overshoot to an earlier scene.
+  if(!forward&&player.index===SEGMENTS.length-1&&scrollY<storyTop()+range-1){
+   nativeNavigation=false;pin();
+  }
+  return;
+ }
  const delta=scrollY-(storyTop()+player.value*range);
  // Small browser anchoring corrections and the inertia of a touch are not gestures.
  if(Math.abs(delta)>Math.max(80,range/(SEGMENTS.length-1)*.45)&&!player.moving){

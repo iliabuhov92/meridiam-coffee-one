@@ -63,3 +63,23 @@ test('queued event timestamps preserve gesture spacing during a blocked render',
  for(const t of [1016,1032,1048,1064])assert.equal(latch.push(20,t),0);
  assert.equal(latch.push(30,1400),1);assert.equal(latch.push(40,1300),0,'stale event');
 });
+
+test('the entire forward swipe belongs to the page after the last shot, including subpixel deltas',()=>{
+ for(const touch of [false,true]){
+  const p=createSceneGestures();
+  p.select(14,{instant:true});
+  p.input(24,0,{freshContact:touch});
+  assert.equal(p.index,15);
+  assert.equal(p.input(6,16),true,'inertia cannot skip the last shot');
+  run(p,CAMERA_SECONDS+actionSeconds(15)+.1);
+  assert.equal(p.moving,false);
+  for(const [i,d] of [0.1,3,5,7,11,16,4,1].entries()){
+   assert.equal(p.input(d,8000+i*16,{freshContact:touch&&i===0}),false);
+  }
+  assert.equal(p.index,15);
+  assert.equal(p.input(-18,8300,{freshContact:touch}),true);
+  assert.equal(p.index,14);
+  p.input(-18,8316);
+  assert.equal(p.index,14);
+ }
+});
