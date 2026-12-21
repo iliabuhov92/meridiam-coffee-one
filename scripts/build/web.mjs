@@ -9,8 +9,12 @@ const cssFile='style-'+createHash('sha256').update(css).digest('hex').slice(0,12
 let html=await readFile('showcase/index.html','utf8');
 html=html.replace(/href="(?:page|style-[\w-]+)\.css(?:\?[^" ]*)?"/,`href="${cssFile}"`).replace(/src="(?:page|app-[\w-]+)\.js(?:\?[^" ]*)?"/,`src="${entry}"`);
 const imports=result.metafile.outputs['showcase/'+entry].imports.filter(i=>i.kind==='import-statement');
-const hints=imports.map(i=>'<link rel="modulepreload" href="'+path.basename(i.path)+'">').join('\n ');
-html=html.replace(/<link rel="modulepreload"[^>]+>\s*/g,'').replace('</head>',hints+'\n</head>');
+const payload=(await readdir('assets/fast45')).filter(file=>/\.(gz|webp)$/.test(file)).sort().map(file=>'fast45/'+file);
+payload.push('lighting/counter-final.json','lighting/counter-final.bin.gz');
+const fetchHints=payload.map(file=>'<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="../assets/'+file+'">').join('\n ');
+const hints=[{path:entry},...imports].map(i=>'<link rel="modulepreload" href="'+path.basename(i.path)+'">').join('\n ');
+html=html.replace(/<link rel="preload" as="fetch"[^>]+>\s*/g,'');
+html=html.replace(/<link rel="modulepreload"[^>]+>\s*/g,'').replace('</head>',hints+'\n '+fetchHints+'\n</head>');
 await writeFile('showcase/index.html',html);
 // Remove only previously generated files; source modules remain available for diagnostics and development.
 const keep=new Set([...Object.keys(result.metafile.outputs).map(p=>path.basename(p)),cssFile]);

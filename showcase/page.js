@@ -30,7 +30,7 @@ let lastAudioProgress=0,wasAudioMoving=false,manualTrigger=null,resumeSound=fals
 const audio=new CoffeeAudio(),player=createSceneGestures(earlyGesture);
 let previousTick=0,nativeNavigation=false,touchY=null,freshTouch=false;
 document.body.dataset.scrollMode='scenes-29a';
-document.body.dataset.release='fast-start-45';
+document.body.dataset.release='fast-start-45b';
 const parameters=new URLSearchParams(location.search);
 const {performancePanel}=parameters.has('perf')||parameters.has('poster')?await import('./performance.js'):{performancePanel:()=>({mark(){},attach(){}})};
 const perf=performancePanel();let benchmarking=false,preparing=true;
@@ -248,7 +248,7 @@ try{
   nativeNavigation=false;history.pushState(null,'','#prepare');player.select(1);pin();
  }
  clearStart();
- preparing=false;previousTick=performance.now();perf.mark('interactive');$('scene-status').hidden=true;lastCamera='';dirty=true;
+ preparing=false;previousTick=performance.now();document.body.dataset.interactiveMs=String(Math.round(performance.now()));perf.mark('interactive');$('scene-status').hidden=true;lastCamera='';dirty=true;
  document.body.dataset.sceneReady='true';$('sound').disabled=false;
  let preparationDone,preparationError;
  const allPrepared=new Promise((resolve,reject)=>{preparationDone=resolve;preparationError=reject;});
